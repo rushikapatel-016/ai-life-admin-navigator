@@ -1,0 +1,32 @@
+[
+  {
+    "id": "opp_001",
+    "title": "Example Technology Scholarship",
+    "category": "scholarship",
+    "description": "Fictional scholarship for undergraduate technology students.",
+    "location": "India",
+    "deadline": "2027-06-30",
+    "source_url": null,
+    "requirements": {
+      "education_level": "undergraduate",
+      "field_of_study": "technology"
+    },
+    "status": "sample",
+    "data_kind": "demo"
+  },
+  {
+    "id": "opp_002",
+    "title": "Example Software Internship",
+    "category": "internship",
+    "description": "Fictional internship for computer science students.",
+    "location": "Remote",
+    "deadline": "2027-07-15",
+    "source_url": null,
+    "requirements": {
+      "education_level": "undergraduate",
+      "field_of_study": "computer science"
+    },
+    "status": "sample",
+    "data_kind": "demo"
+  }
+]
