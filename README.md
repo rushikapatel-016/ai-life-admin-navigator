@@ -334,8 +334,7 @@ The platform does not submit applications to external portals on behalf of users
 
 **Rushika Patel**
 
-Computer Engineering Student  
-Aspiring Data Scientist | AI & Software Development Enthusiast
+Computer Engineering Student 
 
 ---
 
