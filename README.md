@@ -1,49 +1,133 @@
+
 # AI Life-Admin Navigator
 
-AI Life-Admin Navigator is a platform that helps college students discover opportunities, understand eligibility, prepare applications, and track their progress.
+An intelligent Student Opportunity Intelligence Platform designed to help students discover opportunities, understand their eligibility, identify missing requirements, prepare applications, and manage their progress.
 
-## Problem
+The platform aims to simplify the process of finding scholarships, internships, grants, competitions, educational programs, and other student opportunities through structured data, explainable eligibility rules, and intelligent assistance.
 
-Students often search across multiple websites for scholarships, internships, grants, and competitions. Understanding requirements and managing deadlines can be difficult.
+---
 
-## Solution
+## Project Overview
 
-Provide a centralized platform that helps students:
+Students often struggle to discover relevant opportunities because information is scattered across multiple websites, eligibility requirements are complex, and deadlines are easy to miss.
 
-- Discover relevant opportunities.
-- Understand eligibility requirements.
-- Identify missing information.
-- Prepare application materials.
-- Track applications and deadlines.
-- Check whether opportunity information is current.
+AI Life-Admin Navigator aims to solve this problem by providing a centralized platform that helps students:
+
+- Discover relevant educational and career opportunities.
+- Understand eligibility requirements through transparent rules.
+- Identify missing profile information and requirements.
+- Track application preparation and progress.
+- Monitor opportunity information and source freshness.
+- Receive optional AI-powered explanations and preparation suggestions.
+
+The goal is to build a reliable, explainable, and student-focused opportunity intelligence system.
+
+---
+
+## Core Features
+
+### Opportunity Discovery
+- Centralized opportunity catalog.
+- Scholarships, internships, grants, competitions, and educational programs.
+- Structured opportunity information.
+- Source attribution and evidence tracking.
+- Opportunity categorization and filtering.
+
+### Explainable Eligibility
+- Rule-based eligibility evaluation.
+- Clear eligibility outcomes.
+- Documented eligibility requirements.
+- Identification of missing information.
+- Transparent explanations of eligibility decisions.
+
+### Student Profile
+- Structured student information.
+- Academic and personal qualification details.
+- Profile completeness tracking.
+- Identification of information needed for eligibility evaluation.
+
+### Application Tracking
+- Save relevant opportunities.
+- Track application preparation.
+- Manage application progress and status.
+- Organize deadlines and requirements.
+
+### Source Monitoring
+- Track opportunity information sources.
+- Monitor information freshness.
+- Record successful verification dates.
+- Identify outdated or uncertain information.
+
+### AI Assistance
+- Optional AI-powered explanations.
+- Application preparation suggestions.
+- Requirement clarification.
+- Personalized guidance based on available information.
+
+AI assistance does not override documented eligibility rules or invent missing facts.
+
+---
+
+## Key Principles
+
+- **Explainability:** Eligibility decisions are based on documented rules.
+- **Transparency:** Opportunity information includes source attribution.
+- **Reliability:** Unknown mandatory requirements are not assumed to be satisfied.
+- **Data Integrity:** Opportunity records are validated, normalized, and deduplicated.
+- **Privacy:** Student information is handled with appropriate security and privacy safeguards.
+- **Automation:** Opportunity collection is designed around approved and reviewed data sources.
+- **Honesty:** Demo records are clearly labeled and never presented as verified real opportunities.
+- **AI Responsibility:** AI assists users but does not replace deterministic eligibility evaluation.
+
+---
 
 ## Technology Stack
 
-### Frontend
-- React
-- Vite
+| Component | Technology |
+|---|---|
+| Frontend | React |
+| Frontend Build Tool | Vite |
+| Backend | Python |
+| Backend Framework | FastAPI |
+| Database | SQLite |
+| API Communication | REST API |
+| Testing | Pytest |
+| Version Control | Git |
+| Repository Hosting | GitHub |
 
-### Backend
-- Python
-- FastAPI
+The initial implementation uses a modular monolithic architecture to keep development simple, maintainable, and suitable for future expansion.
 
-### Database
-- SQLite for initial development and MVP
-- PostgreSQL may be considered later for production
-
-### AI
-- Optional AI-powered explanations and preparation suggestions.
-- Eligibility decisions use documented rules.
+---
 
 ## Project Structure
 
+```text
 ai-life-admin-navigator/
+│
 ├── backend/
+│   ├── main.py
+│   ├── database.py
+│   ├── requirements.txt
+│   └── tests/
+│       └── test_health.py
+│
 ├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── api.js
+│   │   ├── main.jsx
+│   │   └── index.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│
 ├── data/
 │   ├── raw/
 │   ├── processed/
 │   └── opportunities.json
+│
 ├── docs/
 │   ├── API_SPECIFICATION.md
 │   ├── ARCHITECTURE.md
@@ -51,23 +135,209 @@ ai-life-admin-navigator/
 │   ├── DATABASE_DESIGN.md
 │   ├── ROADMAP.md
 │   └── SECURITY_AND_PRIVACY.md
+│
 ├── .gitignore
 ├── AGENTS.md
 ├── PRODUCT_SPEC.md
 └── README.md
+```
 
-## Development Status
+---
 
-Current stage: Documentation and planning.
+## System Architecture
 
-Next milestone: M0 — Technical Foundation.
+```text
+             STUDENT
+                │
+                ▼
+       REACT FRONTEND
+          (Vite UI)
+                │
+          REST API
+                │
+                ▼
+       FASTAPI BACKEND
+                │
+       ┌────────┴─────────┐
+       │                  │
+       ▼                  ▼
+  BUSINESS LOGIC      AI ASSISTANCE
+       │               (Optional)
+       ▼
+  ELIGIBILITY ENGINE
+       │
+       ▼
+   SQLITE DATABASE
+       │
+       ▼
+ OPPORTUNITY RECORDS
+       │
+       ▼
+ APPROVED DATA SOURCES
+```
 
-## Demo Data
+---
 
-The records in data/opportunities.json are fictional DEMO DATA.
+## Development Roadmap
 
-Demo records must be clearly labeled and must never appear as verified real opportunities.
+| Milestone | Description | Status |
+|---|---|---|
+| M0 | Technical Foundation | Completed |
+| M1 | Opportunity Catalog | Planned |
+| M2 | Student Profiles & Eligibility | Planned |
+| M3 | Application Tracking | Planned |
+| M4 | Operational Review & Freshness | Planned |
+| M5 | Optional AI Assistance | Planned |
+
+### Current Progress
+
+**M0 – Technical Foundation Completed**
+
+- Initial project structure established.
+- FastAPI backend initialized.
+- React + Vite frontend initialized.
+- SQLite database connection configured.
+- Backend health endpoint implemented.
+- Frontend-backend connectivity verified.
+- Initial backend tests implemented.
+- Initial project documentation completed.
+- GitHub repository initialized and synchronized.
+
+**Next Milestone:** M1 – Opportunity Catalog
+
+---
+
+## Local Development
+
+### Prerequisites
+
+- Python 3.10 or later
+- Node.js and npm
+- Git
+
+### Backend Setup
+
+Open PowerShell in the project root:
+
+```powershell
+cd backend
+```
+
+Create a virtual environment:
+
+```powershell
+python -m venv .venv
+```
+
+Activate the environment:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+Start the backend:
+
+```powershell
+python -m uvicorn main:app --reload
+```
+
+Backend URL:
+
+http://127.0.0.1:8000
+
+API Documentation:
+
+http://127.0.0.1:8000/docs
+
+Health Endpoint:
+
+http://127.0.0.1:8000/health
+
+### Frontend Setup
+
+Open a second PowerShell terminal:
+
+```powershell
+cd frontend
+```
+
+Install dependencies:
+
+```powershell
+npm install
+```
+
+Start the development server:
+
+```powershell
+npm run dev
+```
+
+Frontend URL:
+
+http://localhost:5173
+
+---
+
+## Testing
+
+Run backend tests from the backend directory:
+
+```powershell
+pytest
+```
+
+Tests verify basic API functionality and database connectivity.
+
+---
 
 ## Documentation
 
-See the docs/ directory for architecture, database design, API planning, data collection, privacy, and milestones.
+Additional project documentation is available in the `docs/` directory.
+
+- `ARCHITECTURE.md` – System architecture and design.
+- `API_SPECIFICATION.md` – API structure and endpoint specifications.
+- `DATABASE_DESIGN.md` – Database schema and data relationships.
+- `DATA_SOURCE_STRATEGY.md` – Opportunity collection and source strategy.
+- `ROADMAP.md` – Development milestones and implementation plan.
+- `SECURITY_AND_PRIVACY.md` – Security and privacy considerations.
+- `PRODUCT_SPEC.md` – Product requirements and functional scope.
+- `AGENTS.md` – Development guidelines and project principles.
+
+---
+
+## Project Goals
+
+The long-term goal is to develop a practical, intelligent, and reliable platform that reduces the effort required for students to discover and manage educational and career opportunities.
+
+The system will evolve incrementally, prioritizing reliable data, transparent eligibility logic, maintainable architecture, and useful student experiences before introducing advanced AI capabilities.
+
+---
+
+## Disclaimer
+
+This project is currently under active development.
+
+The initial release focuses on the technical foundation. Opportunity collection, eligibility evaluation, application tracking, source monitoring, and AI assistance will be implemented progressively.
+
+The platform does not submit applications to external portals on behalf of users.
+
+---
+
+## Author
+
+**Rushika Patel**
+
+Computer Engineering Student  
+
+---
+
+## Repository
+
+GitHub: https://github.com/rushikapatel-016/ai-life-admin-navigator

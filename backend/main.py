@@ -30,3 +30,6 @@ def health_check():
         "status": "healthy",
         "service": "AI Life-Admin Navigator API",
     }
+from opportunity_routes import router as opportunity_router
+
+app.include_router(opportunity_router)
