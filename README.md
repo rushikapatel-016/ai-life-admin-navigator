@@ -27,13 +27,19 @@ The goal is to build a reliable, explainable, and student-focused opportunity in
 ## Core Features
 
 ### Opportunity Discovery
+
 - Centralized opportunity catalog.
 - Scholarships, internships, grants, competitions, and educational programs.
 - Structured opportunity information.
 - Source attribution and evidence tracking.
 - Opportunity categorization and filtering.
+- Search opportunities by keyword.
+- REST API for creating and retrieving opportunity records.
+- SQLite-based opportunity storage.
+- Clearly labeled demo opportunity records.
 
 ### Explainable Eligibility
+
 - Rule-based eligibility evaluation.
 - Clear eligibility outcomes.
 - Documented eligibility requirements.
@@ -41,24 +47,28 @@ The goal is to build a reliable, explainable, and student-focused opportunity in
 - Transparent explanations of eligibility decisions.
 
 ### Student Profile
+
 - Structured student information.
 - Academic and personal qualification details.
 - Profile completeness tracking.
 - Identification of information needed for eligibility evaluation.
 
 ### Application Tracking
+
 - Save relevant opportunities.
 - Track application preparation.
 - Manage application progress and status.
 - Organize deadlines and requirements.
 
 ### Source Monitoring
+
 - Track opportunity information sources.
 - Monitor information freshness.
 - Record successful verification dates.
 - Identify outdated or uncertain information.
 
 ### AI Assistance
+
 - Optional AI-powered explanations.
 - Application preparation suggestions.
 - Requirement clarification.
@@ -91,6 +101,7 @@ AI assistance does not override documented eligibility rules or invent missing f
 | Backend Framework | FastAPI |
 | Database | SQLite |
 | API Communication | REST API |
+| Data Validation | Pydantic |
 | Testing | Pytest |
 | Version Control | Git |
 | Repository Hosting | GitHub |
@@ -107,9 +118,14 @@ ai-life-admin-navigator/
 ├── backend/
 │   ├── main.py
 │   ├── database.py
+│   ├── init_database.py
+│   ├── opportunity_models.py
+│   ├── opportunity_repository.py
+│   ├── opportunity_routes.py
 │   ├── requirements.txt
 │   └── tests/
-│       └── test_health.py
+│       ├── test_health.py
+│       └── test_opportunities.py
 │
 ├── frontend/
 │   ├── public/
@@ -126,7 +142,8 @@ ai-life-admin-navigator/
 ├── data/
 │   ├── raw/
 │   ├── processed/
-│   └── opportunities.json
+│   ├── opportunities.json
+│   └── navigator.db
 │
 ├── docs/
 │   ├── API_SPECIFICATION.md
@@ -183,7 +200,7 @@ ai-life-admin-navigator/
 | Milestone | Description | Status |
 |---|---|---|
 | M0 | Technical Foundation | Completed |
-| M1 | Opportunity Catalog | Planned |
+| M1 | Opportunity Catalog | Completed |
 | M2 | Student Profiles & Eligibility | Planned |
 | M3 | Application Tracking | Planned |
 | M4 | Operational Review & Freshness | Planned |
@@ -203,7 +220,28 @@ ai-life-admin-navigator/
 - Initial project documentation completed.
 - GitHub repository initialized and synchronized.
 
-**Next Milestone:** M1 – Opportunity Catalog
+**M1 – Opportunity Catalog Completed (Initial MVP)**
+
+- SQLite opportunity table implemented.
+- Pydantic opportunity validation model implemented.
+- Opportunity repository and database initialization implemented.
+- FastAPI opportunity endpoints implemented.
+- Opportunity creation and retrieval supported.
+- Keyword search and category filtering supported.
+- Duplicate opportunity IDs rejected.
+- Invalid opportunity data rejected.
+- Demo opportunity record created and clearly labeled.
+- React opportunity catalog connected to the backend.
+- Opportunity search and category filters integrated.
+- Opportunity details, deadlines, locations, funding, and eligibility criteria displayed.
+- Dashboard updated with catalog connection status.
+- Responsive catalog and dashboard styling implemented.
+- Automated API tests added.
+- All 9 backend tests passed.
+
+**Current Limitation:** The catalog currently uses demo records. Automated collection from approved real-world opportunity sources, source verification, and freshness monitoring have not yet been implemented.
+
+**Next Milestone:** M2 – Student Profiles & Explainable Eligibility
 
 ---
 
@@ -239,6 +277,12 @@ Install dependencies:
 
 ```powershell
 pip install -r requirements.txt
+```
+
+Initialize the opportunity database:
+
+```powershell
+python init_database.py
 ```
 
 Start the backend:
@@ -285,15 +329,42 @@ http://localhost:5173
 
 ---
 
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | API root information |
+| GET | `/health` | Backend health status |
+| GET | `/opportunities/` | Retrieve opportunity catalog |
+| GET | `/opportunities/?category=scholarship` | Filter by category |
+| GET | `/opportunities/?search=keyword` | Search by keyword |
+| POST | `/opportunities/` | Create an opportunity record |
+
+The API uses Pydantic validation for opportunity creation and returns HTTP 409 for duplicate opportunity IDs and HTTP 422 for invalid request data.
+
+---
+
 ## Testing
 
 Run backend tests from the backend directory:
 
 ```powershell
-pytest
+python -m pytest -v
 ```
 
-Tests verify basic API functionality and database connectivity.
+The current automated test suite includes:
+
+- Root endpoint verification.
+- Health endpoint verification.
+- Database connectivity verification.
+- Opportunity creation.
+- Opportunity retrieval.
+- Keyword search.
+- Category filtering.
+- Duplicate record rejection.
+- Invalid data rejection.
+
+**Latest test result: 9 passed.**
 
 ---
 
@@ -324,7 +395,9 @@ The system will evolve incrementally, prioritizing reliable data, transparent el
 
 This project is currently under active development.
 
-The initial release focuses on the technical foundation. Opportunity collection, eligibility evaluation, application tracking, source monitoring, and AI assistance will be implemented progressively.
+The initial release focuses on the technical foundation and opportunity catalog. Automated opportunity collection, eligibility evaluation, application tracking, source monitoring, and AI assistance will be implemented progressively.
+
+Demo records are fictional and are clearly identified as demo data. They must not be interpreted as verified real opportunities.
 
 The platform does not submit applications to external portals on behalf of users.
 
@@ -334,7 +407,7 @@ The platform does not submit applications to external portals on behalf of users
 
 **Rushika Patel**
 
-Computer Engineering Student  
+Computer Engineering Student
 
 ---
 
