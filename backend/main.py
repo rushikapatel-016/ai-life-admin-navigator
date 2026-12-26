@@ -6,12 +6,13 @@ from opportunity_routes import router as opportunity_router
 from student_routes import router as student_router
 from eligibility_routes import router as eligibility_router
 from application_routes import router as application_router
+from ai_guidance_routes import router as ai_guidance_router
 
 
 app = FastAPI(
     title="AI Life-Admin Navigator",
     description="Student Opportunity Intelligence Platform",
-    version="0.3.0",
+    version="0.4.0",
 )
 
 
@@ -28,7 +29,7 @@ app.add_middleware(
 def root():
     return {
         "message": "AI Life-Admin Navigator API is running",
-        "version": "0.3.0",
+        "version": "0.4.0",
     }
 
 
@@ -44,3 +45,4 @@ app.include_router(opportunity_router)
 app.include_router(student_router)
 app.include_router(eligibility_router)
 app.include_router(application_router)
+app.include_router(ai_guidance_router)

@@ -1,3 +1,4 @@
+
 # AI Life-Admin Navigator — Project Roadmap
 
 ## M0 — Technical Foundation
@@ -178,21 +179,59 @@ M4 stores and displays freshness metadata and operational check records. The ser
 ## M5 — Optional AI Assistance
 
 ### Goals
-Add useful AI assistance while preserving deterministic eligibility decisions.
+Add grounded guidance and preparation suggestions while preserving deterministic eligibility decisions and allowing future integration with an external AI provider.
 
-### Planned Tasks
-- Add grounded explanations.
-- Suggest preparation tasks.
-- Evaluate explanation quality.
-- Keep AI suggestions distinct from source facts.
-- Prevent AI from overriding eligibility engine outcomes.
-- Clearly communicate uncertainty and limitations.
+### Completed Tasks
+- Implement provider-independent guidance service.
+- Retrieve student profile and opportunity information from existing repositories.
+- Build a structured guidance context using stored profile and opportunity data.
+- Identify missing student profile information.
+- Generate deterministic preparation suggestions from available context.
+- Suggest reviewing opportunity deadlines and eligibility criteria.
+- Warn users when opportunity data is fictional demo data.
+- Warn users when opportunities are not marked verified.
+- Provide an explicit guidance disclaimer.
+- Keep guidance separate from deterministic eligibility evaluation.
+- Add `GET /ai-guidance/{profile_id}/{opportunity_id}`.
+- Return appropriate 404 responses when student profiles or opportunities are missing.
+- Connect the guidance API to the React frontend.
+- Display guidance through an Opportunity Guidance panel.
+- Label the feature as M5 Basic Guidance.
+- Clearly disclose that rule-based guidance is active and an external AI provider is not connected.
+- Add dedicated automated tests for guidance logic and API error handling.
+- Run the full backend test suite and frontend production build.
+- Verify guidance through the local browser.
 
-### Completion Criteria
-AI assistance improves explanations and preparation guidance without changing deterministic eligibility outcomes.
+### Validation
+- Dedicated AI guidance tests: 8 passed.
+- Full backend automated test suite: 49 passed.
+- Frontend production build: successful.
+- Manual browser guidance test: successful.
+- Guidance API and missing-record error handling: tested.
+- Demo and unverified opportunity warnings: tested.
+- Eligibility disclaimer: tested.
+
+One non-fatal Starlette deprecation warning remains in the test environment.
+
+### Implemented Scope
+M5 currently provides deterministic, rule-based guidance based on stored student and opportunity information. It is not an LLM response and does not independently determine eligibility, verify opportunity content, or guarantee application success.
+
+### Remaining Work
+- Select and integrate an optional external LLM provider.
+- Define provider configuration and environment-based API key management.
+- Minimize student data shared with external providers.
+- Clearly communicate provider usage and data handling.
+- Ground provider prompts in retrieved opportunity and profile context.
+- Validate provider responses against known facts and application constraints.
+- Prevent fabricated eligibility claims, guarantees, and unsupported opportunity facts.
+- Preserve deterministic eligibility decisions as the authoritative result.
+- Add provider failure handling and fallback guidance.
+- Add automated tests for provider integration, privacy boundaries, and response validation.
+- Document external AI usage, configuration, and privacy implications.
 
 ### Status
-**Not Started**
+**Implemented — Basic Rule-Based Guidance**
+**External LLM Integration — Planned**
 
 ---
 
@@ -205,7 +244,10 @@ AI assistance improves explanations and preparation guidance without changing de
 - Prefer approved and attributable data sources.
 - Keep application readiness separate from eligibility.
 - Keep application tracking separate from external application submission.
+- Keep AI guidance separate from eligibility decisions.
+- Minimize sensitive student information shared with external providers.
 - Avoid premature ML and infrastructure complexity.
 - Validate every milestone with tests and documentation.
 - Document implemented functionality separately from planned features.
 - Distinguish recorded freshness metadata from actual live source verification.
+- Distinguish rule-based guidance from actual LLM-generated assistance.

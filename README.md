@@ -1,3 +1,4 @@
+
 # AI Life-Admin Navigator
 
 ### Student Opportunity Intelligence Platform
@@ -20,7 +21,7 @@
   <img src="https://img.shields.io/badge/M2-Complete-success?style=flat-square"/>
   <img src="https://img.shields.io/badge/M3-Implemented-success?style=flat-square"/>
   <img src="https://img.shields.io/badge/M4-Implemented-success?style=flat-square"/>
-  <img src="https://img.shields.io/badge/M5-Planned-lightgrey?style=flat-square"/>
+  <img src="https://img.shields.io/badge/M5-Implemented-success?style=flat-square"/>
 </p>
 
 ---
@@ -31,11 +32,11 @@ AI Life-Admin Navigator is a student-focused opportunity intelligence platform d
 
 Students often encounter fragmented information, complicated eligibility conditions, incomplete requirements, and missed deadlines while searching for scholarships, internships, grants, competitions, and educational programs.
 
-The platform brings opportunity discovery, transparent eligibility evaluation, application progress tracking, and source-freshness metadata into a structured web application.
+The platform brings opportunity discovery, transparent eligibility evaluation, application progress tracking, source-freshness metadata, and basic personalized guidance into a structured web application.
 
-The project combines a React frontend, FastAPI REST backend, SQLite persistence, structured student profiles, a deterministic eligibility engine, application tracking, and operational freshness monitoring.
+The project combines a React frontend, FastAPI REST backend, SQLite persistence, structured student profiles, a deterministic eligibility engine, application tracking, operational freshness monitoring, and a rule-based guidance service.
 
-**Current implementation: M0 Technical Foundation, M1 Opportunity Catalog, M2 Student Profiles and Explainable Eligibility, M3 Application Tracking, and M4 Operational Review / Freshness Metadata.**
+**Current implementation: M0 Technical Foundation, M1 Opportunity Catalog, M2 Student Profiles and Explainable Eligibility, M3 Application Tracking, M4 Operational Review / Freshness Metadata, and M5 Basic Opportunity Guidance.**
 
 ---
 
@@ -60,7 +61,7 @@ The project combines a React frontend, FastAPI REST backend, SQLite persistence,
 - Field of study and institution details
 - Current academic year and graduation year
 - Academic score and score type
-- SQLite persistence and Pydantic model validation
+- Structured profile information for eligibility evaluation and guidance
 
 ### 3. Profile Completeness Analysis — M2
 
@@ -127,7 +128,7 @@ The system does not assume unknown mandatory requirements are satisfied.
 The platform stores and displays freshness metadata for catalog opportunities.
 
 - Freshness fields stored with opportunity records
-- Configurable source-check interval (default: 30 days)
+- Configurable source-check interval, defaulting to 30 days
 - Last check attempt timestamp
 - Last successful verification timestamp
 - Source-check status and recorded error
@@ -139,6 +140,26 @@ The platform stores and displays freshness metadata for catalog opportunities.
 - Clear UI disclosure that metadata tracking is not live website verification
 
 **M4 currently tracks freshness metadata and presents operational status. It does not automatically visit source websites, collect listings, or independently verify their content.**
+
+### 7. Basic Opportunity Guidance — M5
+
+The platform provides a basic rule-based guidance service to help students understand opportunity information and identify useful next steps.
+
+- Opportunity-specific guidance using structured student profile information
+- Identification of missing profile information relevant to guidance
+- Suggestions to review opportunity deadlines
+- Reminders to review eligibility criteria
+- Guidance based on opportunity verification status
+- Explicit disclosure when an opportunity contains fictional demo data
+- Structured guidance response with context and suggestions
+- Guidance disclaimer explaining its limitations
+- React frontend integration through an interactive guidance panel
+- Dedicated API endpoint for retrieving guidance
+- Automated tests for guidance generation, missing records, and API behavior
+
+**M5 currently provides rule-based guidance. It does not connect to an external LLM or AI provider.**
+
+Guidance is informational and does not determine, guarantee, or override eligibility results. The deterministic eligibility engine remains responsible for eligibility evaluation.
 
 ---
 
@@ -159,37 +180,59 @@ The platform stores and displays freshness metadata for catalog opportunities.
 
 ### Engineering Approach
 
-The application follows a modular monolithic architecture with separate API routes, business logic, data models, and database repositories. This keeps the MVP maintainable while providing a foundation for future expansion.
+The application follows a modular monolithic architecture with separate API routes, business logic, data models, and database repositories.
+
+This keeps the MVP maintainable while providing a foundation for future expansion.
 
 ---
 
 ## System Architecture
 
-```text
-                         STUDENT
-                            |
-                            v
-                     REACT FRONTEND
-                         (Vite)
-                            |
-                         REST API
-                            |
-                            v
-                     FASTAPI BACKEND
-                            |
-       +--------------------+--------------------+
-       |          |         |         |         |
-       v          v         v         v         v
-  OPPORTUNITY  STUDENT  ELIGIBILITY APPLICATION FRESHNESS
-    CATALOG    PROFILE    ENGINE    TRACKING   SERVICE
-       |          |         |         |         |
-       +----------+---------+---------+---------+
-                            |
-                            v
-                      SQLITE DATABASE
-                            |
-                            v
-             FUTURE APPROVED DATA SOURCES
+```mermaid
+flowchart TD
+    A["🎓 STUDENT"] --> B["React Frontend<br/>Vite Application"]
+
+    B --> C["FastAPI REST Backend"]
+
+    C --> D["Opportunity Catalog"]
+    C --> E["Student Profile Service"]
+    C --> F["Deterministic Eligibility Engine"]
+    C --> G["Application Tracking Service"]
+    C --> H["Source Freshness Service"]
+    C --> I["Basic Guidance Service"]
+
+    D --> J[("SQLite Database")]
+    E --> J
+    F --> J
+    G --> J
+    H --> J
+    I --> J
+
+    D --> K["Discover Opportunities"]
+    E --> L["Profile Completeness"]
+    F --> M["Explainable Eligibility Results"]
+    G --> N["Application Progress Dashboard"]
+    H --> O["Source Monitoring"]
+    I --> P["Guidance and Suggested Next Steps"]
+
+    K --> B
+    L --> B
+    M --> B
+    N --> B
+    O --> B
+    P --> B
+
+    Q["Future: Approved External Sources"] -.-> D
+    R["Future: Optional LLM Provider"] -.-> I
+
+    style A fill:#6C63FF,color:#fff,stroke:#5147D9
+    style B fill:#DDEBFF,color:#172B4D,stroke:#5B9BD5
+    style C fill:#D5F5E3,color:#145A32,stroke:#28A745
+    style J fill:#FFF0CC,color:#704900,stroke:#E0A82E
+    style F fill:#E8DDFB,color:#4B267A,stroke:#8E62C9
+    style I fill:#FCE4EC,color:#880E4F,stroke:#C65D8B
+    style Q fill:#F2F2F2,color:#555,stroke:#999
+    style R fill:#F2F2F2,color:#555,stroke:#999
 ```
 
 ---
@@ -207,6 +250,7 @@ ai-life-admin-navigator/
 |   |   |-- test_student_profiles.py
 |   |   |-- test_application_routes.py
 |   |   |-- test_source_freshness.py
+|   |   |-- test_ai_guidance.py
 |   |
 |   |-- database.py
 |   |-- init_database.py
@@ -216,7 +260,6 @@ ai-life-admin-navigator/
 |   |
 |   |-- opportunity_models.py
 |   |-- opportunity_repository.py
-|   |-- opportunity_routes.py
 |   |-- source_freshness_service.py
 |   |
 |   |-- student_models.py
@@ -232,6 +275,9 @@ ai-life-admin-navigator/
 |   |-- application_repository.py
 |   |-- application_service.py
 |   |-- application_routes.py
+|   |
+|   |-- ai_guidance_service.py
+|   |-- ai_guidance_routes.py
 |
 |-- data/
 |   |-- ELIGIBILITY_ENGINE_DESIGN.md
@@ -313,6 +359,12 @@ The backend exposes REST endpoints through FastAPI.
 | PUT | `/applications/{application_id}` | Update application status or notes |
 | DELETE | `/applications/{application_id}` | Remove tracked application |
 
+### Basic AI Guidance
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/ai-guidance/{profile_id}/{opportunity_id}` | Retrieve basic rule-based opportunity guidance |
+
 Interactive API documentation is available through FastAPI Swagger UI at `/docs` when the backend is running.
 
 ---
@@ -366,7 +418,9 @@ Frontend URL: `http://localhost:5173`
 
 ## Testing and Validation
 
-Backend automated tests use Pytest. Run the complete test suite from the project root:
+Backend automated tests use Pytest.
+
+Run the complete test suite from the project root:
 
 ```powershell
 pytest .\backend\tests -v
@@ -389,20 +443,27 @@ pytest .\backend\tests -v
 - Preservation of prior successful verification after a failed check
 - Demo and missing-source protections
 - Fresh, stale, and never-verified freshness states
+- Guidance generation and grounded suggestion behavior
+- Missing profile information identification
+- Missing profile and opportunity handling
+- Guidance API response and 404 behavior
 
-### Latest Recorded Validation — M4
+### Latest Recorded Validation — M5
 
 | Validation | Result |
 |---|---|
-| Full backend automated test suite | 41 passed |
-| Source freshness tests | 10 passed |
+| Full backend automated test suite | 49 passed |
+| M5 guidance tests | 8 passed |
 | Frontend production build | Successful |
 | Dashboard rendering | Verified |
+| Opportunity discovery UI | Verified |
+| Student profile UI | Verified |
+| Application tracking UI | Verified |
 | Source Monitoring UI | Verified |
+| Basic Guidance UI | Verified |
 | Backend connection | Verified |
 | Freshness API via Swagger | HTTP 200 verified |
-| Git commit | `49d04f8` |
-| GitHub push | Successful |
+| Guidance API via Swagger | HTTP 200 verified |
 
 One non-fatal Starlette deprecation warning was observed during backend testing.
 
@@ -417,7 +478,7 @@ One non-fatal Starlette deprecation warning was observed during backend testing.
 | M2 | Student Profiles and Explainable Eligibility | Complete |
 | M3 | Application Tracking | Implemented |
 | M4 | Operational Review and Source Freshness Metadata | Implemented |
-| M5 | Optional AI Assistance | Planned |
+| M5 | Basic Rule-Based Opportunity Guidance | Implemented |
 
 ### M4 — Implemented Scope
 
@@ -427,7 +488,7 @@ One non-fatal Starlette deprecation warning was observed during backend testing.
 - Added API endpoint for opportunity freshness
 - Added Source Monitoring frontend page
 - Added automated tests for freshness behavior
-- Preserved previous successful verification time when a later check fails
+- Preserved previous successful verification time when a check fails
 
 ### M4 — Remaining Scope
 
@@ -439,16 +500,30 @@ One non-fatal Starlette deprecation warning was observed during backend testing.
 - Monitor collection outcomes and data quality
 - Review uncertain or changed records
 
-### M5 — Optional AI Assistance
+### M5 — Implemented Scope
 
-- Add grounded requirement explanations
-- Suggest application preparation tasks
-- Evaluate explanation quality
-- Keep AI suggestions distinct from source facts
-- Prevent AI from overriding eligibility engine outcomes
-- Clearly communicate uncertainty and limitations
+- Added a basic rule-based guidance service
+- Added structured guidance context from student profile and opportunity data
+- Identified missing profile information relevant to guidance
+- Generated grounded preparation and deadline suggestions
+- Added verification and demo-data reminders
+- Added a guidance API endpoint
+- Integrated guidance into the React frontend
+- Added automated guidance service and route tests
+- Kept guidance separate from deterministic eligibility evaluation
 
-AI assistance will remain separate from deterministic eligibility evaluation and will not override eligibility engine outcomes.
+### Future Development
+
+- Research and integrate approved real-world opportunity sources
+- Implement automated collection and content verification
+- Expand eligibility criteria support
+- Improve profile personalization and readiness analysis
+- Evaluate guidance quality using structured test cases
+- Explore optional LLM integration with privacy safeguards
+- Add authentication and multi-user authorization
+- Improve deployment, monitoring, and operational reliability
+
+Any future AI provider integration will remain separate from deterministic eligibility evaluation and will not override eligibility engine outcomes.
 
 ---
 
@@ -463,7 +538,9 @@ The current implementation is an evolving MVP.
 - Authentication and multi-user authorization are not implemented.
 - Eligibility evaluation supports a limited structured requirement format.
 - Application tracking records student progress but does not submit applications externally.
-- AI assistance is planned for a future milestone.
+- M5 provides basic rule-based guidance, not external LLM-generated responses.
+- Guidance is informational and does not determine or guarantee eligibility.
+- Guidance must not be interpreted as a substitute for official opportunity requirements.
 
 Demo opportunity records are fictional and must not be interpreted as verified real-world opportunities.
 
@@ -499,6 +576,7 @@ The project prioritizes:
 - Student-focused functionality
 - Data integrity and privacy
 - Incremental and test-driven development
+- Transparent limitations and uncertainty
 
 The system will evolve through clearly defined milestones, prioritizing a dependable foundation before introducing advanced AI capabilities.
 
@@ -516,4 +594,4 @@ Computer Engineering Student
 
 ---
 
-*This project is under active development. M0 and M2 are complete; M1, M3, and M4 are implemented. M4 provides freshness metadata and monitoring, while automated approved-source collection and live verification remain future work.*
+*This project is under active development. M0 and M2 are complete; M1, M3, M4, and M5 are implemented. M4 provides freshness metadata and monitoring, while automated approved-source collection and live verification remain future work. M5 provides basic rule-based guidance; external LLM integration remains a future possibility.*

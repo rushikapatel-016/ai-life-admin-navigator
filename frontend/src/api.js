@@ -1,4 +1,3 @@
-
 const API_BASE_URL = "http://127.0.0.1:8000";
 
 // Backend health check
@@ -186,4 +185,26 @@ export async function deleteApplication(applicationId) {
   }
 
   return true;
+}
+
+// Generate basic AI guidance for a student and opportunity (M5)
+export async function getAIGuidance(profileId, opportunityId) {
+  const response = await fetch(
+    `${API_BASE_URL}/ai-guidance/${encodeURIComponent(profileId)}/${encodeURIComponent(opportunityId)}`,
+    {
+      headers: {
+        Accept: "application/json",
+      },
+    }
+  );
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+
+    throw new Error(
+      errorData?.detail || "Failed to generate AI guidance"
+    );
+  }
+
+  return response.json();
 }
