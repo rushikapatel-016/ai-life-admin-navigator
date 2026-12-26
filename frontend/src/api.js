@@ -35,6 +35,23 @@ export async function getOpportunities(category = "", search = "") {
   return response.json();
 }
 
+// Fetch freshness state for a specific opportunity (M4)
+export async function getOpportunityFreshness(opportunityId) {
+  const response = await fetch(
+    `${API_BASE_URL}/opportunities/${encodeURIComponent(opportunityId)}/freshness`
+  );
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+
+    throw new Error(
+      errorData?.detail || "Failed to fetch opportunity freshness"
+    );
+  }
+
+  return response.json();
+}
+
 // Fetch a student profile
 export async function getStudentProfile(profileId) {
   const response = await fetch(

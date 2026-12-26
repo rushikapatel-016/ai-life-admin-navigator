@@ -1,7 +1,15 @@
-
 import json
 
 from database import get_connection
+
+
+FRESHNESS_COLUMNS = {
+    "source_check_interval_days": "INTEGER NOT NULL DEFAULT 30",
+    "last_check_attempted_at": "TEXT",
+    "last_successful_verification_at": "TEXT",
+    "source_check_status": "TEXT NOT NULL DEFAULT 'never_checked'",
+    "source_check_error": "TEXT",
+}
 
 
 def initialize_opportunity_table():
@@ -24,10 +32,29 @@ def initialize_opportunity_table():
                 verification_status TEXT NOT NULL DEFAULT 'needs_review',
                 is_demo INTEGER NOT NULL DEFAULT 1,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                source_check_interval_days INTEGER NOT NULL DEFAULT 30,
+                last_check_attempted_at TEXT,
+                last_successful_verification_at TEXT,
+                source_check_status TEXT NOT NULL DEFAULT 'never_checked',
+                source_check_error TEXT
             )
             """
         )
+
+        existing_columns = {
+            row["name"]
+            for row in connection.execute(
+                "PRAGMA table_info(opportunities)"
+            ).fetchall()
+        }
+
+        for column_name, column_definition in FRESHNESS_COLUMNS.items():
+            if column_name not in existing_columns:
+                connection.execute(
+                    f"ALTER TABLE opportunities ADD COLUMN "
+                    f"{column_name} {column_definition}"
+                )
 
         connection.commit()
 

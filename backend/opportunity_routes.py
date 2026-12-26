@@ -1,10 +1,12 @@
-
 from fastapi import APIRouter, HTTPException
 
 from opportunity_repository import (
     get_all_opportunities,
     get_opportunity_by_id,
 )
+
+from source_freshness_service import get_freshness_state
+
 
 router = APIRouter(
     prefix="/opportunities",
@@ -35,6 +37,18 @@ def list_opportunities(category: str = "", search: str = ""):
         ]
 
     return opportunities
+
+
+@router.get("/{opportunity_id}/freshness")
+def read_opportunity_freshness(opportunity_id: str):
+    try:
+        return get_freshness_state(opportunity_id)
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error),
+        )
 
 
 @router.get("/{opportunity_id}")
