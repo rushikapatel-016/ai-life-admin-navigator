@@ -83,3 +83,90 @@ export async function checkEligibility(profileId, opportunityId) {
 
   return response.json();
 }
+
+// Save an opportunity to a student's application tracker
+export async function saveApplication(profileId, opportunityId) {
+  const response = await fetch(`${API_BASE_URL}/applications/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      student_profile_id: profileId,
+      opportunity_id: opportunityId,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+
+    throw new Error(
+      errorData?.detail || "Failed to save application"
+    );
+  }
+
+  return response.json();
+}
+
+// Fetch all applications tracked by a student
+export async function getStudentApplications(profileId) {
+  const response = await fetch(
+    `${API_BASE_URL}/applications/student/${encodeURIComponent(profileId)}`
+  );
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+
+    throw new Error(
+      errorData?.detail || "Failed to fetch applications"
+    );
+  }
+
+  return response.json();
+}
+
+// Update application status and notes
+export async function updateApplication(applicationId, updates) {
+  const response = await fetch(
+    `${API_BASE_URL}/applications/${encodeURIComponent(applicationId)}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(updates),
+    }
+  );
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+
+    throw new Error(
+      errorData?.detail || "Failed to update application"
+    );
+  }
+
+  return response.json();
+}
+
+// Remove an application from the tracker
+export async function deleteApplication(applicationId) {
+  const response = await fetch(
+    `${API_BASE_URL}/applications/${encodeURIComponent(applicationId)}`,
+    {
+      method: "DELETE",
+    }
+  );
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+
+    throw new Error(
+      errorData?.detail || "Failed to delete application"
+    );
+  }
+
+  return true;
+}

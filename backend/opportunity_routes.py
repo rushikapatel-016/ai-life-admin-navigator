@@ -31,6 +31,7 @@ def list_opportunities(category: str = "", search: str = ""):
             for opportunity in opportunities
             if search_text in opportunity.get("title", "").lower()
             or search_text in opportunity.get("description", "").lower()
+            or search_text in opportunity.get("provider", "").lower()
         ]
 
     return opportunities

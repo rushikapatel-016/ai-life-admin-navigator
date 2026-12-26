@@ -6,10 +6,24 @@ import {
   getStudentProfile,
   getProfileCompleteness,
   checkEligibility,
+  saveApplication,
+  getStudentApplications,
+  updateApplication,
+  deleteApplication,
 } from "./api";
 import "./App.css";
 
 const DEMO_PROFILE_ID = "student-demo-001";
+
+const APPLICATION_STATUSES = [
+  "saved",
+  "preparing",
+  "ready_to_apply",
+  "submitted",
+  "accepted",
+  "rejected",
+  "withdrawn",
+];
 
 const navigation = [
   "Dashboard",
@@ -19,6 +33,14 @@ const navigation = [
   "Applications",
   "Source Monitoring",
 ];
+
+function formatStatus(status) {
+  if (!status) return "Unknown";
+
+  return status
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
 
 function App() {
   const [backendStatus, setBackendStatus] = useState("Checking...");
@@ -43,6 +65,16 @@ function App() {
   const [eligibilityLoading, setEligibilityLoading] = useState(false);
   const [eligibilityError, setEligibilityError] = useState("");
 
+  const [applications, setApplications] = useState([]);
+  const [applicationsLoading, setApplicationsLoading] = useState(false);
+  const [applicationsError, setApplicationsError] = useState("");
+  const [applicationActionError, setApplicationActionError] = useState("");
+  const [savingOpportunityId, setSavingOpportunityId] = useState("");
+  const [updatingApplicationId, setUpdatingApplicationId] = useState("");
+  const [deletingApplicationId, setDeletingApplicationId] = useState("");
+
+  const [applicationNotes, setApplicationNotes] = useState({});
+
   useEffect(() => {
     checkBackendHealth()
       .then(() => setBackendStatus("Connected"))
@@ -59,8 +91,6 @@ function App() {
       try {
         const data = await getOpportunities(category, search);
 
-        // Backend currently returns an array directly.
-        // This also supports a wrapped response in the future.
         const opportunityList = Array.isArray(data)
           ? data
           : Array.isArray(data.opportunities)
@@ -76,7 +106,7 @@ function App() {
           setOpportunities(opportunityList);
           setTotalOpportunities(opportunityTotal);
         }
-      } catch (err) {
+      } catch {
         if (!cancelled) {
           setError(
             "Unable to load opportunities. Please check the backend."
@@ -117,7 +147,7 @@ function App() {
           setStudentProfile(profile);
           setProfileCompleteness(completeness);
         }
-      } catch (err) {
+      } catch {
         if (!cancelled) {
           setProfileError(
             "Unable to load student profile. Please check the backend and demo profile."
@@ -137,6 +167,199 @@ function App() {
     };
   }, [activePage]);
 
+  useEffect(() => {
+    if (
+      activePage !== "Applications" &&
+      activePage !== "Dashboard"
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadApplications() {
+      setApplicationsLoading(true);
+      setApplicationsError("");
+
+      try {
+        const data = await getStudentApplications(DEMO_PROFILE_ID);
+
+        if (!cancelled) {
+          const applicationList = Array.isArray(data)
+            ? data
+            : Array.isArray(data.applications)
+              ? data.applications
+              : [];
+
+          setApplications(applicationList);
+
+          setApplicationNotes((previousNotes) => {
+            const updatedNotes = { ...previousNotes };
+
+            applicationList.forEach((application) => {
+              if (
+                updatedNotes[application.id] === undefined
+              ) {
+                updatedNotes[application.id] =
+                  application.notes || "";
+              }
+            });
+
+            return updatedNotes;
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setApplicationsError(
+            "Unable to load applications. Please check the backend and demo student profile."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setApplicationsLoading(false);
+        }
+      }
+    }
+
+    loadApplications();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePage]);
+
+  async function refreshApplications() {
+    setApplicationsError("");
+
+    try {
+      const data = await getStudentApplications(DEMO_PROFILE_ID);
+
+      const applicationList = Array.isArray(data)
+        ? data
+        : Array.isArray(data.applications)
+          ? data.applications
+          : [];
+
+      setApplications(applicationList);
+
+      setApplicationNotes((previousNotes) => {
+        const updatedNotes = { ...previousNotes };
+
+        applicationList.forEach((application) => {
+          updatedNotes[application.id] =
+            application.notes || "";
+        });
+
+        return updatedNotes;
+      });
+    } catch {
+      setApplicationsError(
+        "Unable to refresh applications. Please check the backend."
+      );
+    }
+  }
+
+  async function handleSaveApplication(opportunityId) {
+    setSavingOpportunityId(opportunityId);
+    setApplicationActionError("");
+
+    try {
+      await saveApplication(DEMO_PROFILE_ID, opportunityId);
+      await refreshApplications();
+
+      setActivePage("Applications");
+    } catch (err) {
+      setApplicationActionError(
+        err.message || "Unable to save this opportunity."
+      );
+    } finally {
+      setSavingOpportunityId("");
+    }
+  }
+
+  async function handleUpdateApplication(applicationId) {
+    setUpdatingApplicationId(applicationId);
+    setApplicationActionError("");
+
+    const currentApplication = applications.find(
+      (application) => application.id === applicationId
+    );
+
+    if (!currentApplication) {
+      setApplicationActionError(
+        "Application not found in the tracker."
+      );
+      setUpdatingApplicationId("");
+      return;
+    }
+
+    try {
+      await updateApplication(applicationId, {
+        status: currentApplication.status,
+        notes: applicationNotes[applicationId] || "",
+      });
+
+      await refreshApplications();
+    } catch (err) {
+      setApplicationActionError(
+        err.message || "Unable to update this application."
+      );
+    } finally {
+      setUpdatingApplicationId("");
+    }
+  }
+
+  async function handleStatusChange(applicationId, newStatus) {
+    setApplicationActionError("");
+    setUpdatingApplicationId(applicationId);
+
+    const currentApplication = applications.find(
+      (application) => application.id === applicationId
+    );
+
+    if (!currentApplication) {
+      setUpdatingApplicationId("");
+      return;
+    }
+
+    try {
+      await updateApplication(applicationId, {
+        status: newStatus,
+        notes: applicationNotes[applicationId] || "",
+      });
+
+      await refreshApplications();
+    } catch (err) {
+      setApplicationActionError(
+        err.message || "Unable to update application status."
+      );
+    } finally {
+      setUpdatingApplicationId("");
+    }
+  }
+
+  async function handleDeleteApplication(applicationId) {
+    const confirmed = window.confirm(
+      "Are you sure you want to remove this application from your tracker?"
+    );
+
+    if (!confirmed) return;
+
+    setDeletingApplicationId(applicationId);
+    setApplicationActionError("");
+
+    try {
+      await deleteApplication(applicationId);
+      await refreshApplications();
+    } catch (err) {
+      setApplicationActionError(
+        err.message || "Unable to delete this application."
+      );
+    } finally {
+      setDeletingApplicationId("");
+    }
+  }
+
   async function handleEligibilityCheck() {
     if (!selectedOpportunity) {
       setEligibilityError("Please select an opportunity first.");
@@ -154,7 +377,7 @@ function App() {
       );
 
       setEligibilityResult(result);
-    } catch (err) {
+    } catch {
       setEligibilityError(
         "Unable to check eligibility. Please check the backend and profile."
       );
@@ -169,6 +392,12 @@ function App() {
     }
 
     return status;
+  }
+
+  function getApplicationCount(status) {
+    return applications.filter(
+      (application) => application.status === status
+    ).length;
   }
 
   return (
@@ -189,7 +418,9 @@ function App() {
             <button
               key={item}
               className={
-                activePage === item ? "nav-item active" : "nav-item"
+                activePage === item
+                  ? "nav-item active"
+                  : "nav-item"
               }
               onClick={() => setActivePage(item)}
             >
@@ -235,7 +466,9 @@ function App() {
                 <span className="eyebrow">
                   YOUR NEXT OPPORTUNITY STARTS HERE
                 </span>
+
                 <h2>Build your future with clarity.</h2>
+
                 <p>
                   Discover opportunities, understand your eligibility,
                   and manage your applications in one place.
@@ -272,9 +505,9 @@ function App() {
               </div>
 
               <div className="stat-card">
-                <span>Applications</span>
-                <h2>0</h2>
-                <p>Tracking planned for M3</p>
+                <span>Applications Tracked</span>
+                <h2>{applications.length}</h2>
+                <p>Saved in your application tracker</p>
               </div>
 
               <div className="stat-card">
@@ -299,12 +532,14 @@ function App() {
                       Explore pathways for your academic and career growth.
                     </p>
                   </div>
+
                   <span className="tag">M1 Completed</span>
                 </div>
 
                 <div className="empty-state">
                   <div className="empty-icon">⌕</div>
                   <h3>Your catalog is now connected!</h3>
+
                   <p>
                     Opportunities are retrieved from the backend.
                     Open Discover Opportunities to explore the catalog.
@@ -327,31 +562,53 @@ function App() {
                     <h2>Application Overview</h2>
                     <p>Keep track of your progress.</p>
                   </div>
+
+                  <span className="tag">M3</span>
                 </div>
+
+                {applicationsLoading && (
+                  <p>Loading application tracker...</p>
+                )}
+
+                {applicationsError && (
+                  <p className="error-message">
+                    {applicationsError}
+                  </p>
+                )}
 
                 <div className="application-row">
                   <span>Saved</span>
-                  <strong>0</strong>
+                  <strong>{getApplicationCount("saved")}</strong>
                 </div>
 
                 <div className="application-row">
                   <span>Preparing</span>
-                  <strong>0</strong>
+                  <strong>{getApplicationCount("preparing")}</strong>
+                </div>
+
+                <div className="application-row">
+                  <span>Ready to Apply</span>
+                  <strong>
+                    {getApplicationCount("ready_to_apply")}
+                  </strong>
                 </div>
 
                 <div className="application-row">
                   <span>Submitted</span>
-                  <strong>0</strong>
+                  <strong>{getApplicationCount("submitted")}</strong>
                 </div>
 
                 <div className="application-row">
                   <span>Accepted</span>
-                  <strong>0</strong>
+                  <strong>{getApplicationCount("accepted")}</strong>
                 </div>
 
-                <p className="panel-note">
-                  Application tracking will be implemented in M3.
-                </p>
+                <button
+                  className="nav-item active"
+                  onClick={() => setActivePage("Applications")}
+                >
+                  View Application Tracker
+                </button>
               </div>
             </section>
           </>
@@ -397,6 +654,12 @@ function App() {
 
             {error && <p className="error-message">{error}</p>}
 
+            {applicationActionError && (
+              <p className="error-message">
+                {applicationActionError}
+              </p>
+            )}
+
             {!loading && !error && opportunities.length === 0 && (
               <div className="empty-state">
                 <div className="empty-icon">⌕</div>
@@ -406,70 +669,104 @@ function App() {
             )}
 
             <div className="opportunity-list">
-              {opportunities.map((opportunity) => (
-                <article
-                  className="opportunity-card"
-                  key={opportunity.id}
-                >
-                  <div className="opportunity-card-header">
-                    <div>
-                      <span className="tag">
-                        {opportunity.category?.replaceAll("_", " ")}
-                      </span>
+              {opportunities.map((opportunity) => {
+                const alreadyTracked = applications.some(
+                  (application) =>
+                    application.opportunity_id === opportunity.id
+                );
 
-                      <h3>{opportunity.title}</h3>
-                      <p>{opportunity.provider || "Provider not specified"}</p>
+                return (
+                  <article
+                    className="opportunity-card"
+                    key={opportunity.id}
+                  >
+                    <div className="opportunity-card-header">
+                      <div>
+                        <span className="tag">
+                          {opportunity.category?.replaceAll("_", " ")}
+                        </span>
+
+                        <h3>{opportunity.title}</h3>
+
+                        <p>
+                          {opportunity.provider ||
+                            "Provider not specified"}
+                        </p>
+                      </div>
+
+                      {opportunity.is_demo && (
+                        <span className="demo-badge">DEMO DATA</span>
+                      )}
                     </div>
 
-                    {opportunity.is_demo && (
-                      <span className="demo-badge">DEMO DATA</span>
+                    <p>{opportunity.description}</p>
+
+                    <div className="opportunity-details">
+                      <span>
+                        Location:{" "}
+                        {opportunity.location || "Not specified"}
+                      </span>
+
+                      <span>
+                        Deadline:{" "}
+                        {opportunity.deadline || "Not specified"}
+                      </span>
+
+                      <span>
+                        Funding:{" "}
+                        {opportunity.funding_amount || "Not specified"}
+                      </span>
+                    </div>
+
+                    <div>
+                      <strong>Eligibility Criteria</strong>
+
+                      <ul>
+                        {(opportunity.eligibility_criteria || []).map(
+                          (criterion, index) => (
+                            <li key={index}>{criterion}</li>
+                          )
+                        )}
+                      </ul>
+                    </div>
+
+                    <p>
+                      Verification:{" "}
+                      {opportunity.verification_status ||
+                        "Not specified"}
+                    </p>
+
+                    {opportunity.source_url && (
+                      <a
+                        href={opportunity.source_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        View Source
+                      </a>
                     )}
-                  </div>
 
-                  <p>{opportunity.description}</p>
-
-                  <div className="opportunity-details">
-                    <span>
-                      Location: {opportunity.location || "Not specified"}
-                    </span>
-
-                    <span>
-                      Deadline: {opportunity.deadline || "Not specified"}
-                    </span>
-
-                    <span>
-                      Funding: {opportunity.funding_amount || "Not specified"}
-                    </span>
-                  </div>
-
-                  <div>
-                    <strong>Eligibility Criteria</strong>
-
-                    <ul>
-                      {(opportunity.eligibility_criteria || []).map(
-                        (criterion, index) => (
-                          <li key={index}>{criterion}</li>
-                        )
-                      )}
-                    </ul>
-                  </div>
-
-                  <p>
-                    Verification:{" "}
-                    {opportunity.verification_status || "Not specified"}
-                  </p>
-
-                  {opportunity.source_url && (
-                    <a
-                      href={opportunity.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      View Source
-                    </a>
-                  )}
-                </article>
-              ))}
+                    <div className="tracker-action">
+                      <button
+                        className="nav-item active"
+                        disabled={
+                          alreadyTracked ||
+                          savingOpportunityId === opportunity.id
+                        }
+                        onClick={() =>
+                          handleSaveApplication(opportunity.id)
+                        }
+                      >
+                        {alreadyTracked
+                          ? "Already Tracked"
+                          : savingOpportunityId === opportunity.id
+                            ? "Saving..."
+                            : "Save to Applications"}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}
@@ -485,7 +782,8 @@ function App() {
               </div>
 
               <span className="tag">
-                {profileCompleteness?.completeness_percentage ?? 0}% Complete
+                {profileCompleteness?.completeness_percentage ?? 0}%
+                Complete
               </span>
             </div>
 
@@ -567,7 +865,8 @@ function App() {
 
                     <p>
                       <strong>Score Type:</strong>{" "}
-                      {studentProfile.academic_score_type || "Not specified"}
+                      {studentProfile.academic_score_type ||
+                        "Not specified"}
                     </p>
                   </article>
                 </div>
@@ -680,9 +979,11 @@ function App() {
                 <h4>Missing Information</h4>
 
                 <ul>
-                  {(eligibilityResult.missing_information ||
+                  {(
+                    eligibilityResult.missing_information ||
                     eligibilityResult.missing_info ||
-                    []).map((item, index) => (
+                    []
+                  ).map((item, index) => (
                     <li key={index}>
                       {typeof item === "string"
                         ? item
@@ -714,22 +1015,205 @@ function App() {
           </section>
         )}
 
-        {activePage !== "Dashboard" &&
-          activePage !== "Discover Opportunities" &&
-          activePage !== "My Profile" &&
-          activePage !== "Eligibility" && (
-            <section className="panel">
-              <div className="empty-state">
-                <h2>{activePage}</h2>
+        {activePage === "Applications" && (
+          <section className="panel">
+            <div className="panel-heading">
+              <div>
+                <h2>Application Tracker</h2>
                 <p>
-                  This module will be implemented in a later milestone.
+                  Organize saved opportunities and monitor your application progress.
                 </p>
               </div>
-            </section>
-          )}
+
+              <span className="tag">
+                {applications.length} Tracked
+              </span>
+            </div>
+
+            {applicationsLoading && (
+              <p>Loading application tracker...</p>
+            )}
+
+            {applicationsError && (
+              <p className="error-message">
+                {applicationsError}
+              </p>
+            )}
+
+            {applicationActionError && (
+              <p className="error-message">
+                {applicationActionError}
+              </p>
+            )}
+
+            {!applicationsLoading &&
+              !applicationsError &&
+              applications.length === 0 && (
+                <div className="empty-state">
+                  <div className="empty-icon">✦</div>
+                  <h3>Your tracker is ready</h3>
+                  <p>
+                    You haven't saved any opportunities yet.
+                    Explore the catalog and save opportunities here.
+                  </p>
+
+                  <button
+                    className="nav-item active"
+                    onClick={() =>
+                      setActivePage("Discover Opportunities")
+                    }
+                  >
+                    Discover Opportunities
+                  </button>
+                </div>
+              )}
+
+            <div className="opportunity-list">
+              {applications.map((application) => (
+                <article
+                  className="opportunity-card"
+                  key={application.id}
+                >
+                  <div className="opportunity-card-header">
+                    <div>
+                      <span className="tag">
+                        {formatStatus(application.status)}
+                      </span>
+
+                      <h3>
+                        {application.opportunity_title ||
+                          application.opportunity_id}
+                      </h3>
+
+                      <p>
+                        {application.provider ||
+                          "Provider not specified"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="opportunity-details">
+                    <span>
+                      Category:{" "}
+                      {application.category
+                        ? formatStatus(application.category)
+                        : "Not specified"}
+                    </span>
+
+                    <span>
+                      Deadline:{" "}
+                      {application.deadline || "Not specified"}
+                    </span>
+
+                    <span>
+                      Saved:{" "}
+                      {application.saved_at
+                        ? new Date(
+                            application.saved_at
+                          ).toLocaleDateString()
+                        : "Not specified"}
+                    </span>
+                  </div>
+
+                  <div className="tracker-form">
+                    <label htmlFor={`status-${application.id}`}>
+                      Application Status
+                    </label>
+
+                    <select
+                      id={`status-${application.id}`}
+                      value={application.status}
+                      disabled={
+                        updatingApplicationId === application.id
+                      }
+                      onChange={(event) =>
+                        handleStatusChange(
+                          application.id,
+                          event.target.value
+                        )
+                      }
+                    >
+                      {APPLICATION_STATUSES.map((status) => (
+                        <option key={status} value={status}>
+                          {formatStatus(status)}
+                        </option>
+                      ))}
+                    </select>
+
+                    <label htmlFor={`notes-${application.id}`}>
+                      Notes
+                    </label>
+
+                    <textarea
+                      id={`notes-${application.id}`}
+                      rows="3"
+                      placeholder="Add reminders, preparation notes, or application details..."
+                      value={applicationNotes[application.id] || ""}
+                      onChange={(event) =>
+                        setApplicationNotes((previousNotes) => ({
+                          ...previousNotes,
+                          [application.id]: event.target.value,
+                        }))
+                      }
+                    />
+
+                    <div className="tracker-actions">
+                      <button
+                        className="nav-item active"
+                        disabled={
+                          updatingApplicationId === application.id
+                        }
+                        onClick={() =>
+                          handleUpdateApplication(application.id)
+                        }
+                      >
+                        {updatingApplicationId === application.id
+                          ? "Updating..."
+                          : "Save Notes"}
+                      </button>
+
+                      <button
+                        className="nav-item"
+                        disabled={
+                          deletingApplicationId === application.id
+                        }
+                        onClick={() =>
+                          handleDeleteApplication(application.id)
+                        }
+                      >
+                        {deletingApplicationId === application.id
+                          ? "Removing..."
+                          : "Remove"}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <p className="panel-note">
+              This tracker stores your progress locally through the project backend.
+              It does not submit applications to external websites.
+            </p>
+          </section>
+        )}
+
+        {activePage === "Source Monitoring" && (
+          <section className="panel">
+            <div className="empty-state">
+              <h2>Source Monitoring</h2>
+              <p>
+                Source freshness checks and operational monitoring
+                will be implemented in the next milestone.
+              </p>
+
+              <span className="tag">Planned M4</span>
+            </div>
+          </section>
+        )}
 
         <footer>
-          AI Life-Admin Navigator <span>•</span> Development Version 0.2.0
+          AI Life-Admin Navigator <span>•</span> Development Version 0.3.0
         </footer>
       </main>
     </div>

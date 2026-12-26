@@ -66,7 +66,7 @@ Create student profiles and a transparent eligibility evaluation system.
 - Validate backend and frontend builds.
 
 ### Validation
-- Backend automated tests: 26 passed.
+- Backend automated tests: 26 passed at M2 completion.
 - Frontend production build: successful.
 
 ### Status
@@ -79,20 +79,46 @@ Create student profiles and a transparent eligibility evaluation system.
 ### Goals
 Allow students to organize and track opportunities they intend to apply for.
 
-### Planned Tasks
-- Save opportunities.
-- Track application statuses.
-- Display application deadlines.
-- Create readiness checklists.
-- Update task completion.
-- Associate application records with student profiles.
-- Test application ownership and status changes.
+### Completed Tasks
+- Implement application tracking database storage.
+- Associate application records with student profiles and opportunities.
+- Prevent duplicate tracking of the same opportunity by a student.
+- Implement application creation and retrieval.
+- Support application status updates.
+- Support application notes.
+- Implement application deletion.
+- Track submission timestamps when application status changes to Submitted.
+- Provide application API endpoints for creating, listing, updating, and deleting records.
+- Connect application tracking API to the frontend.
+- Add application tracking to the dashboard.
+- Display tracked opportunities and application statuses.
+- Add status selection and notes editing to the Applications page.
+- Add save and remove actions.
+- Clearly state that the tracker does not submit applications to external websites.
+- Add automated application route tests.
+- Validate backend API behavior and frontend production build.
 
-### Completion Criteria
-Students can track applications from saving through final outcomes.
+### Implemented Statuses
+- Saved
+- Preparing
+- Ready to Apply
+- Submitted
+- Accepted
+- Rejected
+- Withdrawn
+
+### Validation
+- Application route tests: 12 passed.
+- Full backend automated test suite: 31 passed.
+- Manual application API testing through Swagger completed.
+- Frontend production build: successful.
+- Application Tracker rendered successfully in the local frontend.
+
+### Scope Limitations
+Readiness checklists, task completion tracking, external application submission, and advanced application analytics remain future work.
 
 ### Status
-**Not Started**
+**Implemented**
 
 ---
 
@@ -102,6 +128,8 @@ Students can track applications from saving through final outcomes.
 Improve opportunity data quality and source freshness.
 
 ### Planned Tasks
+- Research approved external data sources.
+- Design source-specific collection workflows.
 - Improve scheduled collection.
 - Monitor collection outcomes.
 - Flag stale listings.
@@ -109,9 +137,10 @@ Improve opportunity data quality and source freshness.
 - Evaluate source coverage.
 - Improve data quality.
 - Track successful verification separately from failed checks.
+- Preserve source attribution and verification evidence.
 
 ### Completion Criteria
-Source freshness and collection status are visible and maintained.
+Source freshness and collection status are visible and maintained. Collection failures do not incorrectly refresh successful verification timestamps.
 
 ### Status
 **Not Started**
@@ -129,9 +158,10 @@ Add useful AI assistance while preserving deterministic eligibility decisions.
 - Evaluate explanation quality.
 - Keep AI suggestions distinct from source facts.
 - Prevent AI from overriding eligibility engine outcomes.
+- Clearly communicate uncertainty and limitations.
 
 ### Completion Criteria
-AI assistance improves explanations without changing deterministic eligibility outcomes.
+AI assistance improves explanations and preparation guidance without changing deterministic eligibility outcomes.
 
 ### Status
 **Not Started**
@@ -146,5 +176,7 @@ AI assistance improves explanations without changing deterministic eligibility o
 - Use clearly labeled demo data.
 - Prefer approved and attributable data sources.
 - Keep application readiness separate from eligibility.
+- Keep application tracking separate from external application submission.
 - Avoid premature ML and infrastructure complexity.
 - Validate every milestone with tests and documentation.
+- Document implemented functionality separately from planned features.

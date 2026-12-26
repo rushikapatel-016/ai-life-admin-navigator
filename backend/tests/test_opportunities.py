@@ -1,11 +1,12 @@
 
+import json
 import sqlite3
 
 import pytest
 from fastapi.testclient import TestClient
 
 import main
-import opportunity_routes
+import opportunity_repository
 
 
 @pytest.fixture
@@ -18,7 +19,7 @@ def client(tmp_path, monkeypatch):
         return connection
 
     monkeypatch.setattr(
-        opportunity_routes,
+        opportunity_repository,
         "get_connection",
         test_connection,
     )
@@ -69,65 +70,104 @@ def sample_opportunity():
     }
 
 
-def test_create_opportunity(client):
-    response = client.post(
-        "/opportunities/",
-        json=sample_opportunity(),
-    )
+def insert_opportunity(data):
+    connection = opportunity_repository.get_connection()
 
-    assert response.status_code == 200
-    assert response.json()["id"] == "test-scholarship-001"
+    try:
+        connection.execute(
+            """
+            INSERT INTO opportunities (
+                id,
+                title,
+                provider,
+                category,
+                description,
+                location,
+                deadline,
+                source_url,
+                eligibility_criteria,
+                funding_amount,
+                verification_status,
+                is_demo
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                data["id"],
+                data["title"],
+                data["provider"],
+                data["category"],
+                data["description"],
+                data["location"],
+                data["deadline"],
+                data["source_url"],
+                json.dumps(data["eligibility_criteria"]),
+                data["funding_amount"],
+                data["verification_status"],
+                int(data["is_demo"]),
+            ),
+        )
+
+        connection.commit()
+
+    finally:
+        connection.close()
 
 
 def test_list_opportunities(client):
-    client.post("/opportunities/", json=sample_opportunity())
+    insert_opportunity(sample_opportunity())
 
     response = client.get("/opportunities/")
 
     assert response.status_code == 200
-    assert response.json()["total"] == 1
+    assert len(response.json()) == 1
+    assert response.json()[0]["id"] == "test-scholarship-001"
+
+
+def test_get_opportunity_by_id(client):
+    insert_opportunity(sample_opportunity())
+
+    response = client.get(
+        "/opportunities/test-scholarship-001"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["title"] == "Test Undergraduate Scholarship"
+
+
+def test_get_missing_opportunity(client):
+    response = client.get(
+        "/opportunities/nonexistent-opportunity"
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Opportunity not found."
 
 
 def test_search_opportunities(client):
-    client.post("/opportunities/", json=sample_opportunity())
+    insert_opportunity(sample_opportunity())
 
     response = client.get(
         "/opportunities/?search=Test Education"
     )
 
     assert response.status_code == 200
-    assert response.json()["total"] == 1
+    assert len(response.json()) == 1
 
 
 def test_filter_by_category(client):
-    client.post("/opportunities/", json=sample_opportunity())
+    insert_opportunity(sample_opportunity())
 
     response = client.get(
         "/opportunities/?category=scholarship"
     )
 
     assert response.status_code == 200
-    assert response.json()["total"] == 1
+    assert len(response.json()) == 1
 
 
-def test_duplicate_opportunity_id(client):
-    client.post("/opportunities/", json=sample_opportunity())
+def test_list_opportunities_empty(client):
+    response = client.get("/opportunities/")
 
-    response = client.post(
-        "/opportunities/",
-        json=sample_opportunity(),
-    )
-
-    assert response.status_code == 409
-
-
-def test_invalid_opportunity_data(client):
-    invalid_data = sample_opportunity()
-    invalid_data["title"] = "X"
-
-    response = client.post(
-        "/opportunities/",
-        json=invalid_data,
-    )
-
-    assert response.status_code == 422
+    assert response.status_code == 200
+    assert response.json() == []
