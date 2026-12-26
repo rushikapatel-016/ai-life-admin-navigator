@@ -1,4 +1,5 @@
 # AI Life-Admin Navigator
+
 ### Student Opportunity Intelligence Platform
 
 <p align="center">
@@ -10,78 +11,75 @@
   <img src="https://img.shields.io/badge/Python-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI"/>
   <img src="https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React"/>
   <img src="https://img.shields.io/badge/Database-SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite"/>
+  <img src="https://img.shields.io/badge/Testing-Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest"/>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/M0-Completed-success?style=flat-square"/>
-  <img src="https://img.shields.io/badge/M1-Completed-success?style=flat-square"/>
-  <img src="https://img.shields.io/badge/M2-Completed-success?style=flat-square"/>
-  <img src="https://img.shields.io/badge/M3-In%20Progress-lightgrey?style=flat-square"/>
+  <img src="https://img.shields.io/badge/M0-Complete-success?style=flat-square"/>
+  <img src="https://img.shields.io/badge/M1-Implemented-success?style=flat-square"/>
+  <img src="https://img.shields.io/badge/M2-Complete-success?style=flat-square"/>
+  <img src="https://img.shields.io/badge/M3-Implemented-success?style=flat-square"/>
+  <img src="https://img.shields.io/badge/M4-Next%20Milestone-lightgrey?style=flat-square"/>
 </p>
 
 ---
 
 ## Overview
 
-AI Life-Admin Navigator is a student-focused opportunity intelligence platform designed to simplify the process of discovering educational and career opportunities, understanding eligibility requirements, and preparing for applications.
+AI Life-Admin Navigator is a student-focused opportunity intelligence platform designed to simplify the process of discovering educational and career opportunities, understanding eligibility requirements, and organizing applications.
 
-Students frequently encounter fragmented information, complicated eligibility conditions, incomplete requirements, and missed deadlines while searching for scholarships, internships, grants, competitions, and educational programs.
+Students often encounter fragmented information, complicated eligibility conditions, incomplete requirements, and missed deadlines while searching for scholarships, internships, grants, competitions, and educational programs.
 
-This project aims to bring opportunity discovery and eligibility evaluation into a centralized, structured, and transparent system.
+The platform aims to centralize opportunity discovery, transparent eligibility evaluation, and application progress tracking within a structured web application.
 
-The platform combines a RESTful backend, a web-based frontend, structured student profiles, and a deterministic eligibility engine to provide a foundation for intelligent opportunity navigation.
+The project combines a React frontend, FastAPI REST backend, SQLite persistence, structured student profiles, and a deterministic eligibility engine.
 
-**The current implementation covers the technical foundation, opportunity catalog, student profile management, and explainable eligibility evaluation.**
+**Current implementation: M0 Technical Foundation, M1 Opportunity Catalog, M2 Student Profiles and Explainable Eligibility, and M3 Application Tracking.**
 
 ---
 
 ## Key Features
 
-### 1. Opportunity Catalog — M1 Completed
+### 1. Opportunity Catalog — M1
 
-A structured catalog that enables students to explore and retrieve educational and career opportunities.
+A centralized catalog for exploring educational and career opportunities.
 
-- Centralized opportunity records
-- Support for scholarships, internships, grants, competitions, and educational programs
-- Keyword-based opportunity search
+- Structured opportunity records
+- Scholarships, internships, grants, competitions, and educational programs
+- Keyword-based search
 - Category-based filtering
-- Structured opportunity information
-- Deadline, location, funding, provider, and eligibility criteria fields
+- Opportunity details including provider, description, deadline, location, funding, and eligibility criteria
 - SQLite-based persistence
-- Pydantic validation
-- Duplicate opportunity ID prevention
-- REST API for opportunity creation and retrieval
+- Pydantic data validation
+- Opportunity retrieval by ID
 - React frontend integration
 - Clearly identified demo opportunity records
 
-### 2. Student Profile Management — M2 Completed
+### 2. Student Profile Management — M2
 
-A structured student profile system that stores academic and educational information for eligibility evaluation.
+A structured student profile system that stores information required for eligibility evaluation.
 
 - Student profile creation
 - Profile retrieval
 - Profile updating
-- Structured academic and personal qualification fields
 - Education level and degree information
 - Field of study and institution details
 - Current academic year and graduation year
 - Academic score and score type
-- SQLite-based profile persistence
+- SQLite-based persistence
 - Pydantic model validation
-- REST API integration
 
-### 3. Profile Completeness Analysis — M2 Completed
+### 3. Profile Completeness Analysis — M2
 
-A profile completeness service that identifies whether sufficient student information is available for opportunity evaluation.
+A service that identifies whether sufficient student information is available for eligibility evaluation.
 
-- Evaluation of eight required profile fields
-- Identification of missing information
-- Completed field count
-- Total required field count
+- Evaluation of required profile fields
+- Missing information identification
+- Completed and required field counts
 - Completeness percentage
 - Complete or incomplete profile status
 
-### 4. Explainable Eligibility Engine — M2 Completed
+### 4. Explainable Eligibility Engine — M2
 
 A deterministic rule-based engine that evaluates student information against structured opportunity requirements.
 
@@ -92,7 +90,7 @@ A deterministic rule-based engine that evaluates student information against str
 - Academic field matching
 - Missing student information detection
 - Unsupported requirement identification
-- Unknown requirement handling
+- Explicit unknown requirement handling
 - Transparent eligibility explanations
 - Structured API responses
 
@@ -100,12 +98,43 @@ A deterministic rule-based engine that evaluates student information against str
 
 | Status | Description |
 |---|---|
-| Eligible | All evaluated requirements are satisfied |
-| Ineligible | At least one known requirement is not satisfied |
+| Eligible | All evaluated mandatory requirements are satisfied |
+| Ineligible | At least one known mandatory requirement is not satisfied |
 | Needs Information | Required student information is missing |
 | Uncertain | Requirements cannot be reliably evaluated |
 
-The system does not automatically assume unknown mandatory requirements are satisfied.
+The system does not assume unknown mandatory requirements are satisfied.
+
+### 5. Application Tracking — M3
+
+A backend-connected application tracker that helps students organize saved opportunities and monitor their progress.
+
+- Save opportunities to an application tracker
+- Associate application records with student profiles
+- Retrieve tracked applications
+- Prevent duplicate tracking of the same opportunity by a student
+- Update application status
+- Add and update application notes
+- Remove tracked applications
+- Record submission timestamps when an application is marked Submitted
+- Display tracked applications in the frontend
+- Show application status and progress
+- Manage application status through the user interface
+- Display tracked application counts on the dashboard
+
+#### Supported Application Statuses
+
+| Status | Purpose |
+|---|---|
+| Saved | Opportunity has been saved for consideration |
+| Preparing | Student is preparing an application |
+| Ready to Apply | Preparation is complete |
+| Submitted | Application has been submitted externally |
+| Accepted | Application has been accepted |
+| Rejected | Application was rejected |
+| Withdrawn | Student withdrew the application |
+
+**Application Tracking does not submit applications to external websites.** It records and organizes student-managed application progress.
 
 ---
 
@@ -126,44 +155,43 @@ The system does not automatically assume unknown mandatory requirements are sati
 
 ### Engineering Approach
 
-The application follows a modular monolithic architecture, separating API routes, business logic, data models, and database access.
+The application follows a modular monolithic architecture with separate API routes, business logic, data models, and database repositories.
 
-This approach keeps the initial implementation manageable while providing a foundation for future expansion.
+This approach keeps the MVP maintainable while providing a foundation for future expansion.
 
 ---
 
 ## System Architecture
 
 ```text
-                  STUDENT
-                     |
-                     v
-              REACT FRONTEND
-                 (Vite)
-                     |
-                  REST API
-                     |
-                     v
-              FASTAPI BACKEND
-                     |
-          +----------+----------+
-          |          |          |
-          v          v          v
-     OPPORTUNITY  STUDENT   ELIGIBILITY
-       CATALOG    PROFILE     ENGINE
-          |          |          |
-          +----------+----------+
-                     |
-                     v
-               SQLITE DATABASE
-                     |
-                     v
-          STRUCTURED OPPORTUNITY
-                  RECORDS
-                     |
-                     v
-          FUTURE APPROVED DATA
-                 SOURCES
+                    STUDENT
+                       |
+                       v
+                REACT FRONTEND
+                    (Vite)
+                       |
+                    REST API
+                       |
+                       v
+                FASTAPI BACKEND
+                       |
+        +--------------+--------------+
+        |              |              |
+        v              v              v
+   OPPORTUNITY     STUDENT       ELIGIBILITY
+     CATALOG       PROFILE         ENGINE
+        |              |              |
+        +--------------+--------------+
+                       |
+                       v
+                APPLICATION
+                  TRACKING
+                       |
+                       v
+                SQLITE DATABASE
+                       |
+                       v
+          FUTURE APPROVED DATA SOURCES
 ```
 
 ---
@@ -172,61 +200,70 @@ This approach keeps the initial implementation manageable while providing a foun
 
 ```text
 ai-life-admin-navigator/
-│
-├── backend/
-│   ├── tests/
-│   ├── database.py
-│   ├── init_database.py
-│   ├── main.py
-│   ├── requirements.txt
-│   │
-│   ├── opportunity_models.py
-│   ├── opportunity_repository.py
-│   ├── opportunity_routes.py
-│   │
-│   ├── student_models.py
-│   ├── student_repository.py
-│   ├── student_routes.py
-│   ├── profile_service.py
-│   │
-│   ├── eligibility_engine.py
-│   ├── eligibility_routes.py
-│   ├── field_matching.py
-│   │
-│   ├── test_eligibility_engine.py
-│   ├── test_eligibility_comprehensive.py
-│   └── test_field_matching.py
-│
-├── data/
-│   ├── ELIGIBILITY_ENGINE_DESIGN.md
-│   └── opportunities.json
-│
-├── docs/
-│   ├── API_SPECIFICATION.md
-│   ├── ARCHITECTURE.md
-│   ├── DATABASE_DESIGN.md
-│   ├── DATA_SOURCE_STRATEGY.md
-│   ├── M2_STUDENT_PROFILES_ELIGIBILITY.md
-│   ├── ROADMAP.md
-│   └── SECURITY_AND_PRIVACY.md
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── api.js
-│   │   ├── main.jsx
-│   │   └── index.css
-│   ├── index.html
-│   ├── package.json
-│   ├── package-lock.json
-│   └── vite.config.js
-│
-├── .gitignore
-├── AGENTS.md
-├── PRODUCT_SPEC.md
-└── README.md
+|
+|-- backend/
+|   |-- tests/
+|   |   |-- conftest.py
+|   |   |-- test_health.py
+|   |   |-- test_opportunities.py
+|   |   |-- test_student_profiles.py
+|   |   |-- test_application_routes.py
+|   |
+|   |-- database.py
+|   |-- init_database.py
+|   |-- main.py
+|   |-- pytest.ini
+|   |-- requirements.txt
+|   |
+|   |-- opportunity_models.py
+|   |-- opportunity_repository.py
+|   |-- opportunity_routes.py
+|   |
+|   |-- student_models.py
+|   |-- student_repository.py
+|   |-- student_routes.py
+|   |-- profile_service.py
+|   |
+|   |-- eligibility_engine.py
+|   |-- eligibility_routes.py
+|   |-- field_matching.py
+|   |
+|   |-- application_models.py
+|   |-- application_repository.py
+|   |-- application_service.py
+|   |-- application_routes.py
+|
+|-- data/
+|   |-- ELIGIBILITY_ENGINE_DESIGN.md
+|   |-- opportunities.json
+|
+|-- docs/
+|   |-- API_SPECIFICATION.md
+|   |-- ARCHITECTURE.md
+|   |-- DATABASE_DESIGN.md
+|   |-- DATA_SOURCE_STRATEGY.md
+|   |-- M2_STUDENT_PROFILES_ELIGIBILITY.md
+|   |-- ROADMAP.md
+|   |-- SECURITY_AND_PRIVACY.md
+|
+|-- frontend/
+|   |-- public/
+|   |-- src/
+|   |   |-- App.jsx
+|   |   |-- App.css
+|   |   |-- api.js
+|   |   |-- main.jsx
+|   |   |-- index.css
+|   |
+|   |-- index.html
+|   |-- package.json
+|   |-- package-lock.json
+|   |-- vite.config.js
+|
+|-- .gitignore
+|-- AGENTS.md
+|-- PRODUCT_SPEC.md
+|-- README.md
 ```
 
 ---
@@ -250,7 +287,6 @@ The backend exposes REST endpoints through FastAPI.
 | GET | `/opportunities/?category=scholarship` | Filter by category |
 | GET | `/opportunities/?search=keyword` | Search opportunities |
 | GET | `/opportunities/{opportunity_id}` | Retrieve opportunity by ID |
-| POST | `/opportunities/` | Create opportunity record |
 
 ### Student Profiles
 
@@ -265,7 +301,16 @@ The backend exposes REST endpoints through FastAPI.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/eligibility/{profile_id}/{opportunity_id}` | Evaluate student eligibility for an opportunity |
+| POST | `/eligibility/{profile_id}/{opportunity_id}` | Evaluate student eligibility |
+
+### Application Tracking
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/applications/` | Create tracked application |
+| GET | `/applications/student/{student_profile_id}` | Retrieve student applications |
+| PUT | `/applications/{application_id}` | Update application status or notes |
+| DELETE | `/applications/{application_id}` | Remove tracked application |
 
 Interactive API documentation is available through FastAPI Swagger UI.
 
@@ -286,7 +331,7 @@ Interactive API documentation is available through FastAPI Swagger UI.
 git clone https://github.com/rushikapatel-016/ai-life-admin-navigator.git
 ```
 
-Navigate to the project directory:
+Navigate to the project:
 
 ```powershell
 cd ai-life-admin-navigator
@@ -306,7 +351,7 @@ Create a virtual environment:
 python -m venv .venv
 ```
 
-Activate the environment:
+Activate the environment in Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -324,13 +369,13 @@ Initialize the database:
 python init_database.py
 ```
 
-Start the backend server:
+Start the backend:
 
 ```powershell
 python -m uvicorn main:app --reload
 ```
 
-Backend:
+Backend URL:
 
 `http://127.0.0.1:8000`
 
@@ -344,7 +389,7 @@ Health Endpoint:
 
 ### 3. Setup Frontend
 
-Open a second terminal in the project root.
+Open a second terminal from the project root.
 
 Navigate to the frontend:
 
@@ -358,13 +403,13 @@ Install dependencies:
 npm install
 ```
 
-Start the frontend development server:
+Start the frontend:
 
 ```powershell
 npm run dev
 ```
 
-Frontend:
+Frontend URL:
 
 `http://localhost:5173`
 
@@ -374,40 +419,45 @@ Frontend:
 
 Backend automated tests are implemented using Pytest.
 
-Run tests from the backend directory:
+Run the complete backend test suite from the backend directory:
 
 ```powershell
-python -m pytest -v
+python -m pytest tests -v
 ```
 
 ### Test Coverage
 
-The implemented test suite includes:
-
 - Backend health verification
-- Opportunity API functionality
-- Opportunity data validation
-- Duplicate record rejection
+- Database connection verification
+- Opportunity API listing and retrieval
+- Opportunity search and category filtering
+- Empty catalog behavior
 - Student profile creation and retrieval
 - Student profile updating
+- Duplicate profile rejection
 - Profile completeness calculation
-- Eligibility rule evaluation
-- Eligibility status aggregation
-- Academic field matching
-- Missing information handling
-- Unsupported requirement handling
+- Application creation and retrieval
+- Duplicate application prevention
+- Application status updates
+- Submission timestamp behavior
+- Invalid application status handling
+- Application deletion
+- Missing record handling
 
-### Latest Recorded Validation
+### Latest Recorded Validation — M3
 
 | Validation | Result |
 |---|---|
-| Backend automated tests | 26 passed |
-| Backend warnings | 1 deprecation warning |
+| Backend automated tests | 31 passed |
+| Application route tests | 12 passed |
 | Frontend production build | Successful |
-| Student profile API | Manually verified |
-| Profile completeness API | Manually verified |
-| Eligibility API | Manually verified |
-| Git repository synchronization | Verified |
+| Application Tracker UI | Rendered successfully |
+| Backend connection | Verified |
+| Manual application API testing | Completed |
+| Git commit | `3d4b3f1` |
+| GitHub push | Successful |
+
+One non-fatal Starlette deprecation warning was observed during backend testing.
 
 ---
 
@@ -415,84 +465,38 @@ The implemented test suite includes:
 
 | Milestone | Description | Status |
 |---|---|---|
-| M0 | Technical Foundation | Completed |
-| M1 | Opportunity Catalog | Completed |
-| M2 | Student Profiles & Explainable Eligibility | Completed |
-| M3 | Application Tracking | Planned |
-| M4 | Operational Review & Source Freshness | Planned |
+| M0 | Technical Foundation | Complete |
+| M1 | Opportunity Catalog | Implemented |
+| M2 | Student Profiles and Explainable Eligibility | Complete |
+| M3 | Application Tracking | Implemented |
+| M4 | Operational Review and Source Freshness | Next |
 | M5 | Optional AI Assistance | Planned |
 
-### M0 — Technical Foundation
-
-- FastAPI backend initialization
-- React and Vite frontend initialization
-- SQLite connection setup
-- Backend health endpoint
-- Frontend-backend connectivity
-- Initial project structure and documentation
-- Git and GitHub integration
-
-### M1 — Opportunity Catalog
-
-- Opportunity data model
-- SQLite opportunity storage
-- Database initialization
-- Opportunity API endpoints
-- Opportunity search and filtering
-- Data validation
-- React catalog integration
-- Automated API tests
-
-### M2 — Student Profiles & Eligibility
-
-- Student profile models and persistence
-- Profile CRUD endpoints
-- Profile completeness service
-- Explainable eligibility engine
-- Eligibility status aggregation
-- Academic field matching
-- Requirement-level explanations
-- Student and eligibility API integration
-- Frontend eligibility integration
-- Automated backend tests
-- M2 design and implementation documentation
-
-### M3 — Application Tracking
-
-Planned capabilities:
-
-- Save and bookmark opportunities
-- Track application status
-- Record deadlines and application dates
-- Manage preparation tasks
-- Track required documents
-- Store application notes
-- Create an application tracking dashboard
-- Filter applications by status
-
-### M4 — Operational Review & Source Freshness
+### M4 — Operational Review
 
 Planned capabilities:
 
 - Approved opportunity source integrations
 - Source attribution and evidence
-- Opportunity information freshness tracking
+- Collection outcome monitoring
+- Opportunity freshness tracking
 - Successful verification timestamps
 - Failed source check tracking
 - Outdated opportunity detection
-- Data integrity and operational review
+- Data quality review
+- Operational monitoring
 
 ### M5 — Optional AI Assistance
 
 Planned capabilities:
 
-- AI-powered requirement explanations
+- Grounded requirement explanations
 - Application preparation suggestions
-- Personalized opportunity guidance
 - Missing information assistance
+- Personalized opportunity guidance
 - AI-supported application readiness
 
-AI assistance will remain separate from deterministic eligibility evaluation.
+AI assistance will remain separate from deterministic eligibility evaluation and will not override eligibility engine outcomes.
 
 ---
 
@@ -500,23 +504,20 @@ AI assistance will remain separate from deterministic eligibility evaluation.
 
 The current implementation is an evolving MVP.
 
-- The opportunity catalog currently includes demo records.
+- The opportunity catalog currently contains demo records.
 - Automated collection from approved real-world sources is not implemented.
 - Real-world opportunity source verification is not implemented.
 - Source freshness monitoring is not implemented.
-- Application tracking is planned for M3.
 - Authentication and multi-user authorization are not implemented.
 - Eligibility evaluation supports a limited structured requirement format.
-- External application submission is not supported.
+- Application tracking records student progress but does not submit applications externally.
 - AI assistance is planned for a future milestone.
 
-Demo records are fictional and must not be interpreted as verified real opportunities.
+Demo opportunity records are fictional and must not be interpreted as verified real-world opportunities.
 
 ---
 
 ## Documentation
-
-Detailed technical documentation is maintained within the repository.
 
 | Document | Description |
 |---|---|
@@ -563,4 +564,4 @@ Computer Engineering Student
 
 ---
 
-*This project is under active development. M0, M1, and M2 are completed. Subsequent milestones will expand the platform's application management, source monitoring, and intelligent assistance capabilities.*
+*This project is under active development. M0, M2, and M3 are complete, and M1 is implemented. M4 will focus on operational review, approved source integration, and opportunity freshness monitoring.*
