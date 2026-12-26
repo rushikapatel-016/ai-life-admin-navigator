@@ -1,11 +1,18 @@
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from opportunity_routes import router as opportunity_router
+from student_routes import router as student_router
+from eligibility_routes import router as eligibility_router
+
 
 app = FastAPI(
     title="AI Life-Admin Navigator",
     description="Student Opportunity Intelligence Platform",
-    version="0.1.0",
+    version="0.2.0",
 )
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -20,7 +27,7 @@ app.add_middleware(
 def root():
     return {
         "message": "AI Life-Admin Navigator API is running",
-        "version": "0.1.0",
+        "version": "0.2.0",
     }
 
 
@@ -30,6 +37,8 @@ def health_check():
         "status": "healthy",
         "service": "AI Life-Admin Navigator API",
     }
-from opportunity_routes import router as opportunity_router
+
 
 app.include_router(opportunity_router)
+app.include_router(student_router)
+app.include_router(eligibility_router)

@@ -1,5 +1,5 @@
 
-import sqlite3
+import json
 
 from database import get_connection
 
@@ -30,6 +30,66 @@ def initialize_opportunity_table():
         )
 
         connection.commit()
+
+    finally:
+        connection.close()
+
+
+def get_all_opportunities():
+    connection = get_connection()
+
+    try:
+        rows = connection.execute(
+            "SELECT * FROM opportunities ORDER BY deadline"
+        ).fetchall()
+
+        opportunities = []
+
+        for row in rows:
+            opportunity = dict(row)
+
+            if "eligibility_criteria" in opportunity:
+                try:
+                    opportunity["eligibility_criteria"] = json.loads(
+                        opportunity["eligibility_criteria"]
+                    )
+                except (TypeError, json.JSONDecodeError):
+                    opportunity["eligibility_criteria"] = []
+
+            opportunity["is_demo"] = bool(opportunity["is_demo"])
+
+            opportunities.append(opportunity)
+
+        return opportunities
+
+    finally:
+        connection.close()
+
+
+def get_opportunity_by_id(opportunity_id: str):
+    connection = get_connection()
+
+    try:
+        row = connection.execute(
+            "SELECT * FROM opportunities WHERE id = ?",
+            (opportunity_id,),
+        ).fetchone()
+
+        if not row:
+            return None
+
+        opportunity = dict(row)
+
+        try:
+            opportunity["eligibility_criteria"] = json.loads(
+                opportunity["eligibility_criteria"]
+            )
+        except (TypeError, json.JSONDecodeError):
+            opportunity["eligibility_criteria"] = []
+
+        opportunity["is_demo"] = bool(opportunity["is_demo"])
+
+        return opportunity
 
     finally:
         connection.close()

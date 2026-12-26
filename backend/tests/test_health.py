@@ -1,3 +1,4 @@
+
 from fastapi.testclient import TestClient
 
 from main import app
@@ -12,7 +13,7 @@ def test_root_endpoint():
     assert response.status_code == 200
     assert response.json() == {
         "message": "AI Life-Admin Navigator API is running",
-        "version": "0.1.0",
+        "version": "0.2.0",
     }
 
 
