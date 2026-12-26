@@ -19,7 +19,8 @@
   <img src="https://img.shields.io/badge/M1-Implemented-success?style=flat-square"/>
   <img src="https://img.shields.io/badge/M2-Complete-success?style=flat-square"/>
   <img src="https://img.shields.io/badge/M3-Implemented-success?style=flat-square"/>
-  <img src="https://img.shields.io/badge/M4-Next%20Milestone-lightgrey?style=flat-square"/>
+  <img src="https://img.shields.io/badge/M4-Implemented-success?style=flat-square"/>
+  <img src="https://img.shields.io/badge/M5-Planned-lightgrey?style=flat-square"/>
 </p>
 
 ---
@@ -30,11 +31,11 @@ AI Life-Admin Navigator is a student-focused opportunity intelligence platform d
 
 Students often encounter fragmented information, complicated eligibility conditions, incomplete requirements, and missed deadlines while searching for scholarships, internships, grants, competitions, and educational programs.
 
-The platform aims to centralize opportunity discovery, transparent eligibility evaluation, and application progress tracking within a structured web application.
+The platform brings opportunity discovery, transparent eligibility evaluation, application progress tracking, and source-freshness metadata into a structured web application.
 
-The project combines a React frontend, FastAPI REST backend, SQLite persistence, structured student profiles, and a deterministic eligibility engine.
+The project combines a React frontend, FastAPI REST backend, SQLite persistence, structured student profiles, a deterministic eligibility engine, application tracking, and operational freshness monitoring.
 
-**Current implementation: M0 Technical Foundation, M1 Opportunity Catalog, M2 Student Profiles and Explainable Eligibility, and M3 Application Tracking.**
+**Current implementation: M0 Technical Foundation, M1 Opportunity Catalog, M2 Student Profiles and Explainable Eligibility, M3 Application Tracking, and M4 Operational Review / Freshness Metadata.**
 
 ---
 
@@ -42,36 +43,26 @@ The project combines a React frontend, FastAPI REST backend, SQLite persistence,
 
 ### 1. Opportunity Catalog — M1
 
-A centralized catalog for exploring educational and career opportunities.
-
 - Structured opportunity records
 - Scholarships, internships, grants, competitions, and educational programs
 - Keyword-based search
 - Category-based filtering
 - Opportunity details including provider, description, deadline, location, funding, and eligibility criteria
-- SQLite-based persistence
-- Pydantic data validation
+- SQLite persistence and Pydantic validation
 - Opportunity retrieval by ID
 - React frontend integration
 - Clearly identified demo opportunity records
 
 ### 2. Student Profile Management — M2
 
-A structured student profile system that stores information required for eligibility evaluation.
-
-- Student profile creation
-- Profile retrieval
-- Profile updating
+- Student profile creation, retrieval, and updating
 - Education level and degree information
 - Field of study and institution details
 - Current academic year and graduation year
 - Academic score and score type
-- SQLite-based persistence
-- Pydantic model validation
+- SQLite persistence and Pydantic model validation
 
 ### 3. Profile Completeness Analysis — M2
-
-A service that identifies whether sufficient student information is available for eligibility evaluation.
 
 - Evaluation of required profile fields
 - Missing information identification
@@ -81,12 +72,11 @@ A service that identifies whether sufficient student information is available fo
 
 ### 4. Explainable Eligibility Engine — M2
 
-A deterministic rule-based engine that evaluates student information against structured opportunity requirements.
+A deterministic rule-based engine evaluates student information against structured opportunity requirements.
 
 - Eligibility evaluation using student profiles
 - Requirement-level evaluation results
-- Equality comparisons
-- Minimum and maximum comparisons
+- Equality, minimum, and maximum comparisons
 - Academic field matching
 - Missing student information detection
 - Unsupported requirement identification
@@ -107,18 +97,14 @@ The system does not assume unknown mandatory requirements are satisfied.
 
 ### 5. Application Tracking — M3
 
-A backend-connected application tracker that helps students organize saved opportunities and monitor their progress.
-
 - Save opportunities to an application tracker
 - Associate application records with student profiles
 - Retrieve tracked applications
 - Prevent duplicate tracking of the same opportunity by a student
-- Update application status
-- Add and update application notes
+- Update application status and notes
 - Remove tracked applications
 - Record submission timestamps when an application is marked Submitted
-- Display tracked applications in the frontend
-- Show application status and progress
+- Display tracked applications and progress in the frontend
 - Manage application status through the user interface
 - Display tracked application counts on the dashboard
 
@@ -129,12 +115,30 @@ A backend-connected application tracker that helps students organize saved oppor
 | Saved | Opportunity has been saved for consideration |
 | Preparing | Student is preparing an application |
 | Ready to Apply | Preparation is complete |
-| Submitted | Application has been submitted externally |
+| Submitted | Student has submitted the application externally |
 | Accepted | Application has been accepted |
 | Rejected | Application was rejected |
 | Withdrawn | Student withdrew the application |
 
 **Application Tracking does not submit applications to external websites.** It records and organizes student-managed application progress.
+
+### 6. Operational Review and Source Freshness — M4
+
+The platform stores and displays freshness metadata for catalog opportunities.
+
+- Freshness fields stored with opportunity records
+- Configurable source-check interval (default: 30 days)
+- Last check attempt timestamp
+- Last successful verification timestamp
+- Source-check status and recorded error
+- Fresh, stale, never-verified, and demo freshness states
+- API endpoint to retrieve an opportunity's freshness state
+- Source Monitoring page with catalog-level freshness counts and record details
+- Demo opportunities excluded from source-check recording operations
+- Failed checks preserve the previous successful verification timestamp
+- Clear UI disclosure that metadata tracking is not live website verification
+
+**M4 currently tracks freshness metadata and presents operational status. It does not automatically visit source websites, collect listings, or independently verify their content.**
 
 ---
 
@@ -155,43 +159,37 @@ A backend-connected application tracker that helps students organize saved oppor
 
 ### Engineering Approach
 
-The application follows a modular monolithic architecture with separate API routes, business logic, data models, and database repositories.
-
-This approach keeps the MVP maintainable while providing a foundation for future expansion.
+The application follows a modular monolithic architecture with separate API routes, business logic, data models, and database repositories. This keeps the MVP maintainable while providing a foundation for future expansion.
 
 ---
 
 ## System Architecture
 
 ```text
-                    STUDENT
-                       |
-                       v
-                REACT FRONTEND
-                    (Vite)
-                       |
-                    REST API
-                       |
-                       v
-                FASTAPI BACKEND
-                       |
-        +--------------+--------------+
-        |              |              |
-        v              v              v
-   OPPORTUNITY     STUDENT       ELIGIBILITY
-     CATALOG       PROFILE         ENGINE
-        |              |              |
-        +--------------+--------------+
-                       |
-                       v
-                APPLICATION
-                  TRACKING
-                       |
-                       v
-                SQLITE DATABASE
-                       |
-                       v
-          FUTURE APPROVED DATA SOURCES
+                         STUDENT
+                            |
+                            v
+                     REACT FRONTEND
+                         (Vite)
+                            |
+                         REST API
+                            |
+                            v
+                     FASTAPI BACKEND
+                            |
+       +--------------------+--------------------+
+       |          |         |         |         |
+       v          v         v         v         v
+  OPPORTUNITY  STUDENT  ELIGIBILITY APPLICATION FRESHNESS
+    CATALOG    PROFILE    ENGINE    TRACKING   SERVICE
+       |          |         |         |         |
+       +----------+---------+---------+---------+
+                            |
+                            v
+                      SQLITE DATABASE
+                            |
+                            v
+             FUTURE APPROVED DATA SOURCES
 ```
 
 ---
@@ -208,6 +206,7 @@ ai-life-admin-navigator/
 |   |   |-- test_opportunities.py
 |   |   |-- test_student_profiles.py
 |   |   |-- test_application_routes.py
+|   |   |-- test_source_freshness.py
 |   |
 |   |-- database.py
 |   |-- init_database.py
@@ -218,6 +217,7 @@ ai-life-admin-navigator/
 |   |-- opportunity_models.py
 |   |-- opportunity_repository.py
 |   |-- opportunity_routes.py
+|   |-- source_freshness_service.py
 |   |
 |   |-- student_models.py
 |   |-- student_repository.py
@@ -287,6 +287,7 @@ The backend exposes REST endpoints through FastAPI.
 | GET | `/opportunities/?category=scholarship` | Filter by category |
 | GET | `/opportunities/?search=keyword` | Search opportunities |
 | GET | `/opportunities/{opportunity_id}` | Retrieve opportunity by ID |
+| GET | `/opportunities/{opportunity_id}/freshness` | Retrieve recorded freshness metadata |
 
 ### Student Profiles
 
@@ -312,7 +313,7 @@ The backend exposes REST endpoints through FastAPI.
 | PUT | `/applications/{application_id}` | Update application status or notes |
 | DELETE | `/applications/{application_id}` | Remove tracked application |
 
-Interactive API documentation is available through FastAPI Swagger UI.
+Interactive API documentation is available through FastAPI Swagger UI at `/docs` when the backend is running.
 
 ---
 
@@ -329,132 +330,78 @@ Interactive API documentation is available through FastAPI Swagger UI.
 
 ```powershell
 git clone https://github.com/rushikapatel-016/ai-life-admin-navigator.git
-```
-
-Navigate to the project:
-
-```powershell
 cd ai-life-admin-navigator
 ```
 
 ### 2. Setup Backend
 
-Navigate to the backend:
-
 ```powershell
 cd backend
-```
-
-Create a virtual environment:
-
-```powershell
 python -m venv .venv
-```
-
-Activate the environment in Windows PowerShell:
-
-```powershell
 .\.venv\Scripts\Activate.ps1
-```
-
-Install dependencies:
-
-```powershell
 pip install -r requirements.txt
-```
-
-Initialize the database:
-
-```powershell
 python init_database.py
-```
-
-Start the backend:
-
-```powershell
 python -m uvicorn main:app --reload
 ```
 
-Backend URL:
+Backend URL: `http://127.0.0.1:8000`
 
-`http://127.0.0.1:8000`
+Swagger API Documentation: `http://127.0.0.1:8000/docs`
 
-Swagger API Documentation:
-
-`http://127.0.0.1:8000/docs`
-
-Health Endpoint:
-
-`http://127.0.0.1:8000/health`
+Health Endpoint: `http://127.0.0.1:8000/health`
 
 ### 3. Setup Frontend
 
-Open a second terminal from the project root.
-
-Navigate to the frontend:
+Open a second terminal from the project root:
 
 ```powershell
 cd frontend
-```
-
-Install dependencies:
-
-```powershell
 npm install
-```
-
-Start the frontend:
-
-```powershell
 npm run dev
 ```
 
-Frontend URL:
-
-`http://localhost:5173`
+Frontend URL: `http://localhost:5173`
 
 ---
 
 ## Testing and Validation
 
-Backend automated tests are implemented using Pytest.
-
-Run the complete backend test suite from the backend directory:
+Backend automated tests use Pytest. Run the complete test suite from the project root:
 
 ```powershell
-python -m pytest tests -v
+pytest .\backend\tests -v
 ```
 
 ### Test Coverage
 
-- Backend health verification
-- Database connection verification
+- Backend health and database connection
 - Opportunity API listing and retrieval
 - Opportunity search and category filtering
 - Empty catalog behavior
-- Student profile creation and retrieval
-- Student profile updating
+- Student profile creation, retrieval, and updating
 - Duplicate profile rejection
 - Profile completeness calculation
-- Application creation and retrieval
-- Duplicate application prevention
-- Application status updates
-- Submission timestamp behavior
+- Application creation, retrieval, and duplicate prevention
+- Application status updates and submission timestamp behavior
 - Invalid application status handling
-- Application deletion
-- Missing record handling
+- Application deletion and missing record handling
+- Source freshness attempt, success, and failure recording
+- Preservation of prior successful verification after a failed check
+- Demo and missing-source protections
+- Fresh, stale, and never-verified freshness states
 
-### Latest Recorded Validation — M3
+### Latest Recorded Validation — M4
 
 | Validation | Result |
 |---|---|
-| Backend automated tests | 31 passed |
-| Application route tests | 12 passed |
+| Full backend automated test suite | 41 passed |
+| Source freshness tests | 10 passed |
 | Frontend production build | Successful |
-| Application Tracker UI | Rendered successfully |
+| Dashboard rendering | Verified |
+| Source Monitoring UI | Verified |
 | Backend connection | Verified |
-| Manual application API testing | Completed |
-| Git commit | `3d4b3f1` |
+| Freshness API via Swagger | HTTP 200 verified |
+| Git commit | `49d04f8` |
 | GitHub push | Successful |
 
 One non-fatal Starlette deprecation warning was observed during backend testing.
@@ -469,32 +416,37 @@ One non-fatal Starlette deprecation warning was observed during backend testing.
 | M1 | Opportunity Catalog | Implemented |
 | M2 | Student Profiles and Explainable Eligibility | Complete |
 | M3 | Application Tracking | Implemented |
-| M4 | Operational Review and Source Freshness | Next |
+| M4 | Operational Review and Source Freshness Metadata | Implemented |
 | M5 | Optional AI Assistance | Planned |
 
-### M4 — Operational Review
+### M4 — Implemented Scope
 
-Planned capabilities:
+- Added freshness metadata fields to opportunity records
+- Added service functions to record check attempts, successes, and failures
+- Added freshness-state evaluation
+- Added API endpoint for opportunity freshness
+- Added Source Monitoring frontend page
+- Added automated tests for freshness behavior
+- Preserved previous successful verification time when a later check fails
 
-- Approved opportunity source integrations
-- Source attribution and evidence
-- Collection outcome monitoring
-- Opportunity freshness tracking
-- Successful verification timestamps
-- Failed source check tracking
-- Outdated opportunity detection
-- Data quality review
-- Operational monitoring
+### M4 — Remaining Scope
+
+- Research and approve external opportunity data sources
+- Implement source-specific retrieval and collection workflows
+- Perform actual website or feed checks
+- Validate source content and preserve verification evidence
+- Schedule collection and freshness checks
+- Monitor collection outcomes and data quality
+- Review uncertain or changed records
 
 ### M5 — Optional AI Assistance
 
-Planned capabilities:
-
-- Grounded requirement explanations
-- Application preparation suggestions
-- Missing information assistance
-- Personalized opportunity guidance
-- AI-supported application readiness
+- Add grounded requirement explanations
+- Suggest application preparation tasks
+- Evaluate explanation quality
+- Keep AI suggestions distinct from source facts
+- Prevent AI from overriding eligibility engine outcomes
+- Clearly communicate uncertainty and limitations
 
 AI assistance will remain separate from deterministic eligibility evaluation and will not override eligibility engine outcomes.
 
@@ -506,8 +458,8 @@ The current implementation is an evolving MVP.
 
 - The opportunity catalog currently contains demo records.
 - Automated collection from approved real-world sources is not implemented.
-- Real-world opportunity source verification is not implemented.
-- Source freshness monitoring is not implemented.
+- Live website/feed checking and independent source-content verification are not implemented.
+- M4 stores and displays freshness metadata; it does not automatically refresh opportunity facts.
 - Authentication and multi-user authorization are not implemented.
 - Eligibility evaluation supports a limited structured requirement format.
 - Application tracking records student progress but does not submit applications externally.
@@ -564,4 +516,4 @@ Computer Engineering Student
 
 ---
 
-*This project is under active development. M0, M2, and M3 are complete, and M1 is implemented. M4 will focus on operational review, approved source integration, and opportunity freshness monitoring.*
+*This project is under active development. M0 and M2 are complete; M1, M3, and M4 are implemented. M4 provides freshness metadata and monitoring, while automated approved-source collection and live verification remain future work.*

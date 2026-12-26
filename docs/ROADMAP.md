@@ -39,7 +39,7 @@ Build the opportunity catalog and connect it to the frontend.
 **Implemented**
 
 ### Scope Limitations
-Automated collection from approved external sources, source monitoring, and freshness management remain future work.
+Automated collection from approved external sources and live source verification are not implemented. Freshness metadata and its monitoring UI were added in M4.
 
 ---
 
@@ -109,7 +109,7 @@ Allow students to organize and track opportunities they intend to apply for.
 
 ### Validation
 - Application route tests: 12 passed.
-- Full backend automated test suite: 31 passed.
+- Full backend automated test suite: 31 passed at M3 completion.
 - Manual application API testing through Swagger completed.
 - Frontend production build: successful.
 - Application Tracker rendered successfully in the local frontend.
@@ -122,28 +122,56 @@ Readiness checklists, task completion tracking, external application submission,
 
 ---
 
-## M4 — Operational Review
+## M4 — Operational Review and Source Freshness Metadata
 
 ### Goals
-Improve opportunity data quality and source freshness.
+Introduce operational freshness tracking for opportunity records, expose freshness state through the API, and provide a monitoring interface without claiming live source verification.
 
-### Planned Tasks
-- Research approved external data sources.
-- Design source-specific collection workflows.
-- Improve scheduled collection.
-- Monitor collection outcomes.
-- Flag stale listings.
-- Review uncertain records.
-- Evaluate source coverage.
-- Improve data quality.
-- Track successful verification separately from failed checks.
-- Preserve source attribution and verification evidence.
+### Completed Tasks
+- Add source check interval metadata to opportunity records (default: 30 days).
+- Track the latest check-attempt timestamp.
+- Track the latest successful verification timestamp separately.
+- Store source check status and an optional error message.
+- Add service operations for recording attempts, successes, and failures.
+- Preserve the previous successful verification timestamp when a later check fails.
+- Prevent demo opportunities from being recorded as source-checked.
+- Prevent source-check recording for opportunities without a source URL.
+- Calculate freshness states including demo, never verified, fresh, and stale.
+- Add `GET /opportunities/{opportunity_id}/freshness`.
+- Add a Source Monitoring frontend page with catalog counts and per-record metadata.
+- Display check interval, last attempt, last successful verification, status, and recorded error.
+- Clearly disclose that the page shows stored metadata and does not perform live website checks or independently verify opportunity content.
+- Add automated source freshness tests.
+- Run full backend suite and frontend production build.
+- Verify the freshness endpoint through Swagger and the Source Monitoring UI.
+- Commit and push M4 to GitHub.
 
-### Completion Criteria
-Source freshness and collection status are visible and maintained. Collection failures do not incorrectly refresh successful verification timestamps.
+### Validation
+- Source freshness tests: 10 passed.
+- Full backend automated test suite: 41 passed.
+- Frontend production build: successful.
+- Dashboard rendering: verified.
+- Source Monitoring UI: verified.
+- Freshness API through Swagger: HTTP 200 verified.
+- Git commit: `49d04f8` (`Complete M4 source freshness monitoring`).
+- GitHub push: successful.
+
+One non-fatal Starlette deprecation warning was observed during the full test suite.
+
+### Implemented Scope
+M4 stores and displays freshness metadata and operational check records. The service records check outcomes when invoked; it does not itself fetch external websites, schedule checks, collect opportunity listings, or validate live source content.
+
+### Remaining Work
+- Research and approve external opportunity data sources and their access terms.
+- Implement source-specific fetch or feed integrations.
+- Perform real source checks and content validation.
+- Preserve source evidence, attribution, and relevant change history.
+- Schedule source collection and checks.
+- Monitor collection outcomes, source coverage, and data quality.
+- Flag and review uncertain or materially changed listings.
 
 ### Status
-**Not Started**
+**Implemented — Metadata and monitoring UI**
 
 ---
 
@@ -180,3 +208,4 @@ AI assistance improves explanations and preparation guidance without changing de
 - Avoid premature ML and infrastructure complexity.
 - Validate every milestone with tests and documentation.
 - Document implemented functionality separately from planned features.
+- Distinguish recorded freshness metadata from actual live source verification.
