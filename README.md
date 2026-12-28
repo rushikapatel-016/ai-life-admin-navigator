@@ -1,7 +1,7 @@
 
-# ✨ AI Life-Admin Navigator
+# AI Life-Admin Navigator
 
-### 🎓 Student Opportunity Intelligence Platform
+### Student Opportunity Intelligence Platform
 
 <p align="center">
   <strong>Discover opportunities. Understand eligibility. Navigate your future.</strong>
@@ -28,34 +28,23 @@
 
 ---
 
-## 🌟 Overview
+## Overview
 
 AI Life-Admin Navigator is a student-focused opportunity intelligence platform designed to simplify the process of discovering educational and career opportunities, understanding eligibility requirements, and organizing applications.
 
 Students often encounter fragmented information, complicated eligibility conditions, incomplete requirements, and missed deadlines while searching for scholarships, internships, grants, competitions, and educational programs.
 
-This platform brings opportunity discovery, transparent eligibility evaluation, application progress tracking, source-freshness metadata, and personalized guidance into a structured web application.
+The platform brings opportunity discovery, transparent eligibility evaluation, application progress tracking, source-freshness metadata, and personalized guidance into a structured web application.
 
-The system combines a React frontend, FastAPI REST backend, SQLite persistence, structured student profiles, a deterministic eligibility engine, application tracking, operational freshness monitoring, a rule-based guidance service, local opportunity collection and validation, and explainable personalized recommendations.
+The project combines a React frontend, FastAPI REST backend, SQLite persistence, structured student profiles, a deterministic eligibility engine, application tracking, operational freshness monitoring, a rule-based guidance service, local opportunity collection and validation, and explainable personalized recommendations.
 
-### 🚀 Implemented Milestones
-
-| Milestone | Implementation |
-|---|---|
-| M0 | Technical Foundation |
-| M1 | Opportunity Catalog |
-| M2 | Student Profiles & Explainable Eligibility |
-| M3 | Application Tracking |
-| M4 | Operational Review & Source Freshness |
-| M5 | Basic Rule-Based Opportunity Guidance |
-| M6 | Local Opportunity Collection Pipeline |
-| M7 | Student Readiness & Personalized Recommendations |
+**Current implementation: M0 Technical Foundation, M1 Opportunity Catalog, M2 Student Profiles and Explainable Eligibility, M3 Application Tracking, M4 Operational Review and Freshness Metadata, M5 Basic Opportunity Guidance, M6 Local Opportunity Collection Pipeline, and M7 Student Readiness and Personalized Recommendations.**
 
 ---
 
-## 💎 Key Features
+## Key Features
 
-### 🎯 1. Opportunity Catalog — M1
+### 1. Opportunity Catalog — M1
 
 - Structured opportunity records
 - Scholarships, internships, grants, competitions, and educational programs
@@ -67,7 +56,7 @@ The system combines a React frontend, FastAPI REST backend, SQLite persistence, 
 - React frontend integration
 - Clearly identified demo opportunity records
 
-### 👤 2. Student Profile Management — M2
+### 2. Student Profile Management — M2
 
 - Student profile creation, retrieval, and updating
 - Education level and degree information
@@ -76,7 +65,7 @@ The system combines a React frontend, FastAPI REST backend, SQLite persistence, 
 - Academic score and score type
 - Structured profile information for eligibility evaluation and guidance
 
-### 📊 3. Profile Completeness Analysis — M2
+### 3. Profile Completeness Analysis — M2
 
 - Evaluation of required profile fields
 - Missing information identification
@@ -84,7 +73,7 @@ The system combines a React frontend, FastAPI REST backend, SQLite persistence, 
 - Completeness percentage
 - Complete or incomplete profile status
 
-### ⚖️ 4. Explainable Eligibility Engine — M2
+### 4. Explainable Eligibility Engine — M2
 
 A deterministic rule-based engine evaluates student information against structured opportunity requirements.
 
@@ -102,14 +91,14 @@ A deterministic rule-based engine evaluates student information against structur
 
 | Status | Description |
 |---|---|
-| 🟢 Eligible | All evaluated mandatory requirements are satisfied |
-| 🔴 Ineligible | At least one known mandatory requirement is not satisfied |
-| 🟡 Needs Information | Required student information is missing |
-| ⚪ Uncertain | Requirements cannot be reliably evaluated |
+| Eligible | All evaluated mandatory requirements are satisfied |
+| Ineligible | At least one known mandatory requirement is not satisfied |
+| Needs Information | Required student information is missing |
+| Uncertain | Requirements cannot be reliably evaluated |
 
 The system does not assume unknown mandatory requirements are satisfied.
 
-### 📋 5. Application Tracking — M3
+### 5. Application Tracking — M3
 
 - Save opportunities to an application tracker
 - Associate application records with student profiles
@@ -134,9 +123,9 @@ The system does not assume unknown mandatory requirements are satisfied.
 | Rejected | Application was rejected |
 | Withdrawn | Student withdrew the application |
 
-> Application Tracking does not submit applications to external websites. It records and organizes student-managed application progress.
+**Application Tracking does not submit applications to external websites.** It records and organizes student-managed application progress.
 
-### 🔄 6. Operational Review & Source Freshness — M4
+### 6. Operational Review and Source Freshness — M4
 
 The platform stores and displays freshness metadata for catalog opportunities.
 
@@ -152,9 +141,9 @@ The platform stores and displays freshness metadata for catalog opportunities.
 - Failed checks preserve the previous successful verification timestamp
 - Clear UI disclosure that metadata tracking is not live website verification
 
-> M4 currently tracks freshness metadata and presents operational status. It does not automatically visit source websites, collect listings, or independently verify their content.
+**M4 currently tracks freshness metadata and presents operational status. It does not automatically visit source websites, collect listings, or independently verify their content.**
 
-### 💡 7. Basic Opportunity Guidance — M5
+### 7. Basic Opportunity Guidance — M5
 
 The platform provides a basic rule-based guidance service to help students understand opportunity information and identify useful next steps.
 
@@ -170,9 +159,9 @@ The platform provides a basic rule-based guidance service to help students under
 - Dedicated API endpoint for retrieving guidance
 - Automated tests for guidance generation, missing records, and API behavior
 
-> M5 currently provides rule-based guidance. It does not connect to an external LLM or AI provider.
+**M5 currently provides rule-based guidance. It does not connect to an external LLM or AI provider.**
 
-### 📦 8. Local Opportunity Collection Pipeline — M6
+### 8. Local Opportunity Collection Pipeline — M6
 
 M6 provides a controlled pipeline for importing opportunity records from local payloads without automatically collecting data from third-party websites.
 
@@ -184,9 +173,9 @@ M6 provides a controlled pipeline for importing opportunity records from local p
 - Source registry and source review documentation
 - Collection API endpoints and automated tests
 
-> M6 is a local-data pipeline only. External portal access, scraping, scheduled website collection, and automated third-party integrations are not implemented.
+**M6 is a local-data pipeline only. External portal access, scraping, scheduled website collection, and automated third-party integrations are not implemented.**
 
-### 🌟 9. Student Readiness & Personalized Recommendations — M7
+### 9. Student Readiness and Personalized Recommendations — M7
 
 M7 ranks catalog opportunities for a student using explainable rules and existing profile and eligibility information.
 
@@ -208,15 +197,38 @@ Guidance is informational and does not determine, guarantee, or override eligibi
 
 ---
 
-## 🏗️ System Architecture
+## Technology Stack
 
-<div align="center">
+| Layer | Technology |
+|---|---|
+| Frontend | React |
+| Frontend Build Tool | Vite |
+| Backend Language | Python |
+| Backend Framework | FastAPI |
+| API Architecture | REST |
+| Database | SQLite |
+| Data Validation | Pydantic |
+| Testing Framework | Pytest |
+| Version Control | Git |
+| Repository Hosting | GitHub |
 
-**🎓 Student → 💜 Frontend → ⚡ Backend → 🧠 Intelligence → 🗄️ Data**
+### Engineering Approach
 
-*An explainable, modular, student-centric opportunity intelligence system*
+The application follows a modular monolithic architecture with separate API routes, business logic, data models, and database repositories.
 
-</div>
+This keeps the MVP maintainable while providing a foundation for future expansion.
+
+---
+
+## System Architecture
+
+<p align="center">
+  <strong>Student → Frontend → Backend → Intelligence → Data</strong>
+</p>
+
+<p align="center">
+  <em>A modular, explainable, student-centric opportunity intelligence system</em>
+</p>
 
 ```mermaid
 flowchart TB
@@ -225,12 +237,12 @@ flowchart TB
     %% STUDENT PRESENTATION
     %% =========================
 
-    Student(["🎓 STUDENT USER"])
+    Student(["STUDENT USER"])
 
-    subgraph FRONTEND["💜 PRESENTATION LAYER"]
+    subgraph FRONTEND["PRESENTATION LAYER"]
         direction TB
-        UI["🖥️ React + Vite Frontend<br/>Interactive Student Dashboard"]
-        Features["🔎 Opportunity Discovery<br/>👤 Profile Management<br/>📋 Application Tracking<br/>💡 Guidance & Recommendations"]
+        UI["React + Vite Frontend<br/>Interactive Student Dashboard"]
+        Features["Opportunity Discovery<br/>Profile Management<br/>Application Tracking<br/>Guidance & Recommendations"]
         UI --> Features
     end
 
@@ -238,31 +250,31 @@ flowchart TB
     %% BACKEND API
     %% =========================
 
-    subgraph BACKEND["⚡ APPLICATION LAYER — FastAPI"]
+    subgraph BACKEND["APPLICATION LAYER — FastAPI"]
         direction TB
 
-        API["🌐 REST API<br/>Request Handling & Routing"]
+        API["REST API<br/>Request Handling & Routing"]
 
-        subgraph CORE["🧩 CORE BUSINESS SERVICES"]
+        subgraph CORE["CORE BUSINESS SERVICES"]
             direction LR
-            Profile["👤 Student Profile<br/>Service"]
-            Catalog["🎯 Opportunity<br/>Catalog"]
-            Eligibility["✅ Explainable<br/>Eligibility Engine"]
-            Tracker["📋 Application<br/>Tracking"]
+            Profile["Student Profile<br/>Service"]
+            Catalog["Opportunity<br/>Catalog"]
+            Eligibility["Explainable<br/>Eligibility Engine"]
+            Tracker["Application<br/>Tracking"]
         end
 
-        subgraph INTELLIGENCE["🧠 STUDENT INTELLIGENCE SERVICES"]
+        subgraph INTELLIGENCE["STUDENT INTELLIGENCE SERVICES"]
             direction LR
-            Guidance["💡 Rule-Based<br/>Guidance"]
-            Recommendation["🌟 Personalized<br/>Recommendation Engine"]
-            Freshness["🔄 Source Freshness<br/>Monitoring"]
+            Guidance["Rule-Based<br/>Guidance"]
+            Recommendation["Personalized<br/>Recommendation Engine"]
+            Freshness["Source Freshness<br/>Monitoring"]
         end
 
-        subgraph PIPELINE["📦 LOCAL DATA COLLECTION PIPELINE"]
+        subgraph PIPELINE["LOCAL DATA COLLECTION PIPELINE"]
             direction LR
-            Collection["📥 Data Collection"]
-            Validation["🛡️ Data Validation"]
-            Dedup["🔍 Duplicate Detection"]
+            Collection["Data Collection"]
+            Validation["Data Validation"]
+            Dedup["Duplicate Detection"]
             Collection --> Validation --> Dedup
         end
 
@@ -275,20 +287,20 @@ flowchart TB
     %% DATA LAYER
     %% =========================
 
-    subgraph DATA["🗄️ DATA & STORAGE LAYER"]
+    subgraph DATA["DATA & STORAGE LAYER"]
         direction LR
-        LocalData["📚 Local Curated<br/>Opportunity Data"]
-        DB[("🗃️ SQLite Database")]
+        LocalData["Local Curated<br/>Opportunity Data"]
+        DB[("SQLite Database")]
     end
 
     %% =========================
     %% FUTURE EXTENSIONS
     %% =========================
 
-    subgraph FUTURE["🚀 FUTURE EXTENSIONS — NOT IMPLEMENTED"]
+    subgraph FUTURE["FUTURE EXTENSIONS — NOT IMPLEMENTED"]
         direction LR
-        External["🌍 Approved External<br/>Data Source Integrations"]
-        LLM["🤖 Optional LLM<br/>AI Assistance"]
+        External["Approved External<br/>Data Source Integrations"]
+        LLM["Optional LLM<br/>AI Assistance"]
     end
 
     %% =========================
@@ -342,20 +354,20 @@ flowchart TB
     style FUTURE fill:#f9fafb,stroke:#9ca3af,stroke-width:2px,stroke-dasharray:5 5
 ```
 
-### 🔄 System Workflow
+### System Workflow
 
 | Layer | Responsibility |
 |---|---|
-| 🎓 Student | Explore opportunities, manage profile, track applications |
-| 💜 React + Vite | Interactive dashboard and frontend experience |
-| ⚡ FastAPI | REST API and communication between frontend and backend |
-| 🧩 Core Services | Profiles, opportunity catalog, eligibility evaluation, application tracking |
-| 🧠 Intelligence Services | Rule-based guidance, personalized recommendations, source freshness monitoring |
-| 📦 Collection Pipeline | Local data collection, validation, duplicate detection |
-| 🗄️ SQLite | Persistent storage for application data |
-| 🚀 Future Extensions | Approved external data integrations and optional LLM assistance |
+| Student | Explore opportunities, manage profile, track applications |
+| React + Vite | Interactive dashboard and frontend experience |
+| FastAPI | REST API and communication between frontend and backend |
+| Core Services | Profiles, opportunity catalog, eligibility evaluation, application tracking |
+| Intelligence Services | Rule-based guidance, personalized recommendations, source freshness monitoring |
+| Collection Pipeline | Local data collection, validation, duplicate detection |
+| SQLite | Persistent storage for application data |
+| Future Extensions | Approved external data integrations and optional LLM assistance |
 
-### ✨ Key Design Principles
+### Key Design Principles
 
 - **Modular Architecture:** Each service has a focused responsibility.
 - **Explainable Decisions:** Eligibility results are supported by criteria and explanations.
@@ -366,30 +378,7 @@ flowchart TB
 
 ---
 
-## 🛠️ Technology Stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | React |
-| Frontend Build Tool | Vite |
-| Backend Language | Python |
-| Backend Framework | FastAPI |
-| API Architecture | REST |
-| Database | SQLite |
-| Data Validation | Pydantic |
-| Testing Framework | Pytest |
-| Version Control | Git |
-| Repository Hosting | GitHub |
-
-### Engineering Approach
-
-The application follows a modular monolithic architecture with separate API routes, business logic, data models, and database repositories.
-
-This keeps the MVP maintainable while providing a foundation for future expansion.
-
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```text
 ai-life-admin-navigator/
@@ -483,7 +472,7 @@ ai-life-admin-navigator/
 
 ---
 
-## 🌐 API Overview
+## API Overview
 
 The backend exposes REST endpoints through FastAPI.
 
@@ -553,7 +542,7 @@ Interactive API documentation is available through FastAPI Swagger UI at `/docs`
 
 ---
 
-## 💻 Installation & Local Setup
+## Installation and Local Setup
 
 ### Prerequisites
 
@@ -580,17 +569,11 @@ python init_database.py
 python -m uvicorn main:app --reload
 ```
 
-Backend URL:
+Backend URL: `http://127.0.0.1:8000`
 
-`http://127.0.0.1:8000`
+Swagger API Documentation: `http://127.0.0.1:8000/docs`
 
-Swagger API Documentation:
-
-`http://127.0.0.1:8000/docs`
-
-Health Endpoint:
-
-`http://127.0.0.1:8000/health`
+Health Endpoint: `http://127.0.0.1:8000/health`
 
 ### 3. Setup Frontend
 
@@ -602,13 +585,11 @@ npm install
 npm run dev
 ```
 
-Frontend URL:
-
-`http://localhost:5173`
+Frontend URL: `http://localhost:5173`
 
 ---
 
-## 🧪 Testing & Validation
+## Testing and Validation
 
 Backend automated tests use Pytest.
 
@@ -649,7 +630,7 @@ python -m pytest
 - Profile readiness suggestions
 - Recommendation API route behavior
 
-### Latest Validation — M7
+### Latest Recorded Validation — M7
 
 | Validation | Result |
 |---|---|
@@ -668,7 +649,7 @@ python -m pytest
 
 ---
 
-## 🗺️ Development Roadmap
+## Development Roadmap
 
 | Milestone | Description | Status |
 |---|---|---|
@@ -714,7 +695,7 @@ python -m pytest
 - Added source review documentation
 - Added automated pipeline tests
 
-### M7 — Student Readiness & Recommendations
+### M7 — Student Readiness and Recommendations
 
 - Added profile-based opportunity recommendations
 - Added explainable rule-based matching scores
@@ -740,7 +721,7 @@ Any future AI provider integration will remain separate from deterministic eligi
 
 ---
 
-## ⚠️ Current Limitations
+## Current Limitations
 
 The current implementation is an evolving MVP.
 
@@ -761,7 +742,7 @@ Demo opportunity records are fictional and must not be interpreted as verified r
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 | Document | Description |
 |---|---|
@@ -780,7 +761,7 @@ Demo opportunity records are fictional and must not be interpreted as verified r
 
 ---
 
-## 🎯 Project Goals
+## Project Goals
 
 The long-term goal is to build a reliable, intelligent, and practical platform that reduces the effort students spend discovering and managing educational and career opportunities.
 
@@ -799,7 +780,7 @@ The system will evolve through clearly defined milestones, prioritizing a depend
 
 ---
 
-## 👩‍💻 Author
+## Author
 
 **Rushika Patel**
 
@@ -812,7 +793,7 @@ Computer Engineering Student
 ---
 
 <p align="center">
-  <strong>Built with curiosity, engineering discipline, and a vision for smarter student opportunities. ✨</strong>
+  <strong>Built with curiosity, engineering discipline, and a vision for smarter student opportunities.</strong>
 </p>
 
 <p align="center">
