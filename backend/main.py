@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -7,6 +6,8 @@ from student_routes import router as student_router
 from eligibility_routes import router as eligibility_router
 from application_routes import router as application_router
 from ai_guidance_routes import router as ai_guidance_router
+from collection_routes import router as collection_router
+from source_registry_routes import router as source_registry_router
 
 
 app = FastAPI(
@@ -46,3 +47,5 @@ app.include_router(student_router)
 app.include_router(eligibility_router)
 app.include_router(application_router)
 app.include_router(ai_guidance_router)
+app.include_router(collection_router)
+app.include_router(source_registry_router)
