@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   checkBackendHealth,
@@ -11,6 +12,7 @@ import {
   deleteApplication,
   getOpportunityFreshness,
   getAIGuidance,
+  getRecommendations,
 } from "./api";
 import "./App.css";
 
@@ -133,6 +135,254 @@ function AIGuidancePanel({ profileId, opportunity }) {
   );
 }
 
+function RecommendationPanel({
+  recommendations,
+  loading,
+  error,
+  onSave,
+  savingOpportunityId,
+  applications,
+}) {
+  return (
+    <section className="panel" style={{ marginTop: "20px" }}>
+      <div className="panel-heading">
+        <div>
+          <h2>Personalized Recommendations</h2>
+          <p>
+            Opportunities ranked using your student profile and explainable
+            matching rules.
+          </p>
+        </div>
+        <span className="tag">M7 Recommendations</span>
+      </div>
+
+      <p className="panel-note">
+        Match scores represent rule-based relevance, not the probability of
+        acceptance. Eligibility must be confirmed against the provider's
+        official requirements.
+      </p>
+
+      {loading && <p>Analyzing your profile and ranking opportunities...</p>}
+
+      {error && <p className="error-message">{error}</p>}
+
+      {!loading && !error && recommendations.length === 0 && (
+        <div className="empty-state">
+          <div className="empty-icon">✦</div>
+          <h3>No recommendations available yet</h3>
+          <p>
+            Add opportunity records to the catalog to receive personalized
+            recommendations.
+          </p>
+        </div>
+      )}
+
+      {!loading && recommendations.length > 0 && (
+        <div className="opportunity-list">
+          {recommendations.map((recommendation) => {
+            const alreadyTracked = applications.some(
+              (application) =>
+                application.opportunity_id ===
+                recommendation.opportunity_id
+            );
+
+            return (
+              <article
+                className="opportunity-card"
+                key={recommendation.opportunity_id}
+              >
+                <div className="opportunity-card-header">
+                  <div>
+                    <span className="tag">
+                      {formatStatus(recommendation.category)}
+                    </span>
+
+                    <h3>{recommendation.opportunity_title}</h3>
+
+                    <p>
+                      {recommendation.provider || "Provider not specified"}
+                    </p>
+                  </div>
+
+                  {recommendation.is_demo && (
+                    <span className="demo-badge">DEMO DATA</span>
+                  )}
+                </div>
+
+                <div className="stats-grid">
+                  <div className="stat-card">
+                    <span>Match Score</span>
+                    <h2>{recommendation.match_score}/100</h2>
+                    <p>Rule-based relevance score</p>
+                  </div>
+
+                  <div className="stat-card">
+                    <span>Eligibility</span>
+                    <h2>
+                      {formatStatus(recommendation.eligibility_status)}
+                    </h2>
+                    <p>Based on available criteria</p>
+                  </div>
+
+                  <div className="stat-card">
+                    <span>Profile Completion</span>
+                    <h2>
+                      {recommendation.profile_completeness
+                        ?.completeness_percentage ?? 0}%
+                    </h2>
+                    <p>
+                      {recommendation.profile_completeness?.is_complete
+                        ? "Profile complete"
+                        : "Some information is missing"}
+                    </p>
+                  </div>
+                </div>
+
+                {recommendation.description && (
+                  <p>{recommendation.description}</p>
+                )}
+
+                <div className="opportunity-details">
+                  <span>
+                    Location: {recommendation.location || "Not specified"}
+                  </span>
+
+                  <span>
+                    Deadline: {recommendation.deadline || "Not specified"}
+                  </span>
+
+                  <span>
+                    Funding: {recommendation.funding_amount || "Not specified"}
+                  </span>
+                </div>
+
+                <h4>Why This Opportunity Matches</h4>
+
+                {recommendation.match_explanations?.length > 0 ? (
+                  <ul>
+                    {recommendation.match_explanations.map(
+                      (explanation, index) => (
+                        <li key={index}>{explanation}</li>
+                      )
+                    )}
+                  </ul>
+                ) : (
+                  <p>No additional match explanations are available.</p>
+                )}
+
+                <h4>Eligibility Details</h4>
+
+                {recommendation.eligibility_details?.failed_requirements
+                  ?.length > 0 && (
+                  <>
+                    <strong>Failed Requirements</strong>
+                    <ul>
+                      {recommendation.eligibility_details.failed_requirements.map(
+                        (item, index) => (
+                          <li key={index}>
+                            {typeof item === "string"
+                              ? item
+                              : JSON.stringify(item)}
+                          </li>
+                        )
+                      )}
+                    </ul>
+                  </>
+                )}
+
+                {recommendation.eligibility_details?.missing_information
+                  ?.length > 0 && (
+                  <>
+                    <strong>Missing Information</strong>
+                    <ul>
+                      {recommendation.eligibility_details.missing_information.map(
+                        (item, index) => (
+                          <li key={index}>
+                            {typeof item === "string"
+                              ? formatStatus(item)
+                              : JSON.stringify(item)}
+                          </li>
+                        )
+                      )}
+                    </ul>
+                  </>
+                )}
+
+                {recommendation.eligibility_details?.uncertain_requirements
+                  ?.length > 0 && (
+                  <>
+                    <strong>Uncertain Requirements</strong>
+                    <ul>
+                      {recommendation.eligibility_details.uncertain_requirements.map(
+                        (item, index) => (
+                          <li key={index}>
+                            {typeof item === "string"
+                              ? item
+                              : JSON.stringify(item)}
+                          </li>
+                        )
+                      )}
+                    </ul>
+                  </>
+                )}
+
+                <h4>Readiness Suggestions</h4>
+
+                {recommendation.readiness_suggestions?.length > 0 ? (
+                  <ul>
+                    {recommendation.readiness_suggestions.map(
+                      (suggestion, index) => (
+                        <li key={index}>{suggestion}</li>
+                      )
+                    )}
+                  </ul>
+                ) : (
+                  <p>No additional readiness suggestions are available.</p>
+                )}
+
+                <p>
+                  <strong>Verification Status:</strong>{" "}
+                  {formatStatus(recommendation.verification_status)}
+                </p>
+
+                {recommendation.is_demo && (
+                  <p className="panel-note">
+                    This is fictional demo data. Do not treat it as a verified
+                    real opportunity.
+                  </p>
+                )}
+
+                {recommendation.disclaimer && (
+                  <p className="panel-note">{recommendation.disclaimer}</p>
+                )}
+
+                <div className="tracker-action">
+                  <button
+                    className="nav-item active"
+                    disabled={
+                      alreadyTracked ||
+                      savingOpportunityId === recommendation.opportunity_id
+                    }
+                    onClick={() =>
+                      onSave(recommendation.opportunity_id)
+                    }
+                  >
+                    {alreadyTracked
+                      ? "Already Tracked"
+                      : savingOpportunityId === recommendation.opportunity_id
+                        ? "Saving..."
+                        : "Save to Applications"}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function App() {
   const [backendStatus, setBackendStatus] = useState("Checking...");
   const [activePage, setActivePage] = useState("Dashboard");
@@ -166,6 +416,11 @@ function App() {
   const [freshnessRecords, setFreshnessRecords] = useState([]);
   const [freshnessLoading, setFreshnessLoading] = useState(false);
   const [freshnessError, setFreshnessError] = useState("");
+
+  const [recommendations, setRecommendations] = useState([]);
+  const [recommendationsLoading, setRecommendationsLoading] =
+    useState(false);
+  const [recommendationsError, setRecommendationsError] = useState("");
 
   useEffect(() => {
     checkBackendHealth()
@@ -250,6 +505,44 @@ function App() {
     }
 
     loadStudentProfile();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePage]);
+
+  useEffect(() => {
+    if (activePage !== "Dashboard") return;
+
+    let cancelled = false;
+
+    async function loadRecommendations() {
+      setRecommendationsLoading(true);
+      setRecommendationsError("");
+
+      try {
+        const data = await getRecommendations(DEMO_PROFILE_ID);
+        const recommendationList = Array.isArray(data.recommendations)
+          ? data.recommendations
+          : [];
+
+        if (!cancelled) {
+          setRecommendations(recommendationList);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setRecommendationsError(
+            err.message || "Unable to load personalized recommendations."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setRecommendationsLoading(false);
+        }
+      }
+    }
+
+    loadRecommendations();
 
     return () => {
       cancelled = true;
@@ -533,6 +826,11 @@ function App() {
       (record) => record.freshness?.freshness === status
     ).length;
 
+  const eligibleRecommendationCount = recommendations.filter(
+    (recommendation) =>
+      recommendation.eligibility_status === "Eligible"
+  ).length;
+
   return (
     <div className="layout">
       <aside className="sidebar">
@@ -617,11 +915,9 @@ function App() {
               </div>
 
               <div className="stat-card">
-                <span>Eligible Opportunities</span>
-                <h2>
-                  {eligibilityResult?.eligibility_status === "Eligible" ? 1 : 0}
-                </h2>
-                <p>Based on the latest eligibility check</p>
+                <span>Eligible Recommendations</span>
+                <h2>{eligibleRecommendationCount}</h2>
+                <p>Ranked opportunities currently marked eligible</p>
               </div>
 
               <div className="stat-card">
@@ -704,6 +1000,15 @@ function App() {
                 </button>
               </div>
             </section>
+
+            <RecommendationPanel
+              recommendations={recommendations}
+              loading={recommendationsLoading}
+              error={recommendationsError}
+              onSave={handleSaveApplication}
+              savingOpportunityId={savingOpportunityId}
+              applications={applications}
+            />
           </>
         )}
 
@@ -1322,7 +1627,7 @@ function App() {
         )}
 
         <footer>
-          AI Life-Admin Navigator <span>•</span> Development Version 0.4.0
+          AI Life-Admin Navigator <span>•</span> Development Version 0.5.0
         </footer>
       </main>
     </div>

@@ -1,3 +1,4 @@
+
 const API_BASE_URL = "http://127.0.0.1:8000";
 
 // Backend health check
@@ -203,6 +204,23 @@ export async function getAIGuidance(profileId, opportunityId) {
 
     throw new Error(
       errorData?.detail || "Failed to generate AI guidance"
+    );
+  }
+
+  return response.json();
+}
+
+// Fetch personalized student opportunity recommendations (M7)
+export async function getRecommendations(profileId) {
+  const response = await fetch(
+    `${API_BASE_URL}/recommendations/${encodeURIComponent(profileId)}`
+  );
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+
+    throw new Error(
+      errorData?.detail || "Failed to fetch personalized recommendations"
     );
   }
 
