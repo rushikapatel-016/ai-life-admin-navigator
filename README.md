@@ -377,7 +377,7 @@ flowchart TB
 
 <div align="center">
 
-**CLEAN ARCHITECTURE  ·  EXPLAINABLE INTELLIGENCE  ·  LOCAL-FIRST DESIGN**
+**CLEAN ARCHITECTURE · EXPLAINABLE INTELLIGENCE · LOCAL-FIRST DESIGN**
 
 </div>
 
@@ -463,7 +463,8 @@ ai-life-admin-navigator/
 │   ├── M2_STUDENT_PROFILES_ELIGIBILITY.md
 │   ├── COLLECTION_PIPELINE_DESIGN.md
 │   ├── M6_COLLECTION_PIPELINE_DESIGN.md
-│   └── SOURCE_REVIEW_REGISTER.md
+│   ├── SOURCE_REVIEW_REGISTER.md
+│   └── Project_Screenshots.pdf
 ├── frontend/
 │   ├── public/
 │   ├── src/
@@ -900,6 +901,7 @@ The current implementation is an evolving MVP.
 | `docs/COLLECTION_PIPELINE_DESIGN.md` | M6 local collection pipeline design |
 | `docs/M6_COLLECTION_PIPELINE_DESIGN.md` | M6 milestone design |
 | `docs/SOURCE_REVIEW_REGISTER.md` | Source review register |
+| `docs/Project_Screenshots.pdf` | Consolidated screenshots of the application UI |
 
 ---
 
