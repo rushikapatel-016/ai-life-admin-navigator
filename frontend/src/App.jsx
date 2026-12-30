@@ -39,15 +39,80 @@ const navigation = [
 
 function formatStatus(status) {
   if (!status) return "Unknown";
-  return status
+
+  return String(status)
     .replaceAll("_", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function formatDateTime(value) {
   if (!value) return "Never";
+
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString();
+}
+
+function formatEligibilityItem(item) {
+  if (typeof item === "string") {
+    return formatStatus(item);
+  }
+
+  if (!item || typeof item !== "object") {
+    return "Additional requirement details unavailable.";
+  }
+
+  if (item.reason) {
+    return item.reason;
+  }
+
+  if (item.field || item.field_name) {
+    const field = formatStatus(item.field || item.field_name);
+    const status = formatStatus(item.status || item.result || "Uncertain");
+
+    return `${field}: ${status}`;
+  }
+
+  if (item.requirement) {
+    return item.requirement;
+  }
+
+  return "Requirement details need confirmation with the opportunity provider.";
+}
+
+function getEligibilityClass(status) {
+  const normalized = String(status || "").toLowerCase();
+
+  if (normalized === "eligible") return "eligibility-eligible";
+  if (normalized === "ineligible") return "eligibility-ineligible";
+  if (normalized === "needs_information") return "eligibility-needs-info";
+
+  return "eligibility-uncertain";
+}
+
+function MetricCard({ label, value, description }) {
+  return (
+    <div className="stat-card">
+      <span>{label}</span>
+      <h2>{value}</h2>
+      <p>{description}</p>
+    </div>
+  );
+}
+
+function SectionHeading({ title, description, tag }) {
+  return (
+    <div className="panel-heading">
+      <div>
+        <h2>{title}</h2>
+        <p>{description}</p>
+      </div>
+
+      {tag && <span className="tag">{tag}</span>}
+    </div>
+  );
 }
 
 function AIGuidancePanel({ profileId, opportunity }) {
@@ -71,21 +136,16 @@ function AIGuidancePanel({ profileId, opportunity }) {
   }
 
   return (
-    <div className="panel" style={{ marginTop: "16px" }}>
-      <div className="panel-heading">
-        <div>
-          <h2>Opportunity Guidance</h2>
-          <p>
-            Get practical suggestions based on your student profile and this
-            opportunity.
-          </p>
-        </div>
-        <span className="tag">M5 Basic Guidance</span>
-      </div>
+    <div className="panel guidance-panel">
+      <SectionHeading
+        title="Opportunity Guidance"
+        description="Practical suggestions based on your student profile."
+        tag="M5 Guidance"
+      />
 
       <p className="panel-note">
-        This feature currently uses rule-based guidance. An external AI provider
-        is not connected yet.
+        This feature currently uses rule-based guidance.
+        An external AI provider is not connected.
       </p>
 
       <button
@@ -99,7 +159,7 @@ function AIGuidancePanel({ profileId, opportunity }) {
       {error && <p className="error-message">{error}</p>}
 
       {guidance && (
-        <div style={{ marginTop: "20px" }}>
+        <div className="guidance-results">
           <h3>{guidance.opportunity_title}</h3>
 
           {guidance.missing_profile_information?.length > 0 && (
@@ -144,17 +204,12 @@ function RecommendationPanel({
   applications,
 }) {
   return (
-    <section className="panel" style={{ marginTop: "20px" }}>
-      <div className="panel-heading">
-        <div>
-          <h2>Personalized Recommendations</h2>
-          <p>
-            Opportunities ranked using your student profile and explainable
-            matching rules.
-          </p>
-        </div>
-        <span className="tag">M7 Recommendations</span>
-      </div>
+    <section className="panel recommendations-panel">
+      <SectionHeading
+        title="Personalized Recommendations"
+        description="Opportunities ranked using your profile and explainable matching rules."
+        tag="M7 Recommendations"
+      />
 
       <p className="panel-note">
         Match scores represent rule-based relevance, not the probability of
@@ -162,7 +217,11 @@ function RecommendationPanel({
         official requirements.
       </p>
 
-      {loading && <p>Analyzing your profile and ranking opportunities...</p>}
+      {loading && (
+        <div className="loading-state">
+          <p>Analyzing your profile and ranking opportunities...</p>
+        </div>
+      )}
 
       {error && <p className="error-message">{error}</p>}
 
@@ -182,24 +241,25 @@ function RecommendationPanel({
           {recommendations.map((recommendation) => {
             const alreadyTracked = applications.some(
               (application) =>
-                application.opportunity_id ===
-                recommendation.opportunity_id
+                application.opportunity_id === recommendation.opportunity_id
             );
+
+            const eligibility = recommendation.eligibility_status || "Uncertain";
 
             return (
               <article
-                className="opportunity-card"
+                className="opportunity-card recommendation-card"
                 key={recommendation.opportunity_id}
               >
                 <div className="opportunity-card-header">
-                  <div>
+                  <div className="recommendation-title">
                     <span className="tag">
                       {formatStatus(recommendation.category)}
                     </span>
 
                     <h3>{recommendation.opportunity_title}</h3>
 
-                    <p>
+                    <p className="provider-name">
                       {recommendation.provider || "Provider not specified"}
                     </p>
                   </div>
@@ -209,27 +269,35 @@ function RecommendationPanel({
                   )}
                 </div>
 
-                <div className="stats-grid">
-                  <div className="stat-card">
-                    <span>Match Score</span>
-                    <h2>{recommendation.match_score}/100</h2>
-                    <p>Rule-based relevance score</p>
+                <div className="recommendation-metrics">
+                  <div className="recommendation-metric match-metric">
+                    <span className="metric-label">Match Score</span>
+                    <div className="metric-value">
+                      {recommendation.match_score}
+                      <small>/100</small>
+                    </div>
+                    <p>Rule-based relevance</p>
                   </div>
 
-                  <div className="stat-card">
-                    <span>Eligibility</span>
-                    <h2>
-                      {formatStatus(recommendation.eligibility_status)}
-                    </h2>
+                  <div className="recommendation-metric">
+                    <span className="metric-label">Eligibility</span>
+                    <div>
+                      <span
+                        className={`eligibility-status ${getEligibilityClass(eligibility)}`}
+                      >
+                        {formatStatus(eligibility)}
+                      </span>
+                    </div>
                     <p>Based on available criteria</p>
                   </div>
 
-                  <div className="stat-card">
-                    <span>Profile Completion</span>
-                    <h2>
+                  <div className="recommendation-metric">
+                    <span className="metric-label">Profile Completion</span>
+                    <div className="metric-value">
                       {recommendation.profile_completeness
-                        ?.completeness_percentage ?? 0}%
-                    </h2>
+                        ?.completeness_percentage ?? 0}
+                      <small>%</small>
+                    </div>
                     <p>
                       {recommendation.profile_completeness?.is_complete
                         ? "Profile complete"
@@ -239,114 +307,129 @@ function RecommendationPanel({
                 </div>
 
                 {recommendation.description && (
-                  <p>{recommendation.description}</p>
+                  <p className="recommendation-description">
+                    {recommendation.description}
+                  </p>
                 )}
 
                 <div className="opportunity-details">
                   <span>
-                    Location: {recommendation.location || "Not specified"}
+                    <strong>Location:</strong>{" "}
+                    {recommendation.location || "Not specified"}
                   </span>
 
                   <span>
-                    Deadline: {recommendation.deadline || "Not specified"}
+                    <strong>Deadline:</strong>{" "}
+                    {recommendation.deadline || "Not specified"}
                   </span>
 
                   <span>
-                    Funding: {recommendation.funding_amount || "Not specified"}
+                    <strong>Funding:</strong>{" "}
+                    {recommendation.funding_amount || "Not specified"}
                   </span>
                 </div>
 
-                <h4>Why This Opportunity Matches</h4>
+                <div className="recommendation-section">
+                  <h4>Why This Opportunity Matches</h4>
 
-                {recommendation.match_explanations?.length > 0 ? (
-                  <ul>
-                    {recommendation.match_explanations.map(
-                      (explanation, index) => (
-                        <li key={index}>{explanation}</li>
-                      )
+                  {recommendation.match_explanations?.length > 0 ? (
+                    <ul className="explanation-list">
+                      {recommendation.match_explanations.map(
+                        (explanation, index) => (
+                          <li key={index}>{explanation}</li>
+                        )
+                      )}
+                    </ul>
+                  ) : (
+                    <p>No additional match explanations are available.</p>
+                  )}
+                </div>
+
+                <div className="recommendation-section">
+                  <h4>Eligibility Details</h4>
+
+                  {recommendation.eligibility_details?.failed_requirements
+                    ?.length > 0 && (
+                    <>
+                      <strong>Failed Requirements</strong>
+                      <ul>
+                        {recommendation.eligibility_details.failed_requirements.map(
+                          (item, index) => (
+                            <li key={index}>
+                              {formatEligibilityItem(item)}
+                            </li>
+                          )
+                        )}
+                      </ul>
+                    </>
+                  )}
+
+                  {recommendation.eligibility_details?.missing_information
+                    ?.length > 0 && (
+                    <>
+                      <strong>Missing Information</strong>
+                      <ul>
+                        {recommendation.eligibility_details.missing_information.map(
+                          (item, index) => (
+                            <li key={index}>
+                              {formatEligibilityItem(item)}
+                            </li>
+                          )
+                        )}
+                      </ul>
+                    </>
+                  )}
+
+                  {recommendation.eligibility_details?.uncertain_requirements
+                    ?.length > 0 && (
+                    <>
+                      <strong>Uncertain Requirements</strong>
+                      <ul>
+                        {recommendation.eligibility_details.uncertain_requirements.map(
+                          (item, index) => (
+                            <li key={index}>
+                              {formatEligibilityItem(item)}
+                            </li>
+                          )
+                        )}
+                      </ul>
+                    </>
+                  )}
+
+                  {!recommendation.eligibility_details?.failed_requirements?.length &&
+                    !recommendation.eligibility_details?.missing_information?.length &&
+                    !recommendation.eligibility_details?.uncertain_requirements?.length && (
+                      <p>
+                        No additional eligibility details are available.
+                      </p>
                     )}
-                  </ul>
-                ) : (
-                  <p>No additional match explanations are available.</p>
-                )}
+                </div>
 
-                <h4>Eligibility Details</h4>
+                <div className="recommendation-section">
+                  <h4>Readiness Suggestions</h4>
 
-                {recommendation.eligibility_details?.failed_requirements
-                  ?.length > 0 && (
-                  <>
-                    <strong>Failed Requirements</strong>
-                    <ul>
-                      {recommendation.eligibility_details.failed_requirements.map(
-                        (item, index) => (
-                          <li key={index}>
-                            {typeof item === "string"
-                              ? item
-                              : JSON.stringify(item)}
-                          </li>
+                  {recommendation.readiness_suggestions?.length > 0 ? (
+                    <ul className="readiness-list">
+                      {recommendation.readiness_suggestions.map(
+                        (suggestion, index) => (
+                          <li key={index}>{suggestion}</li>
                         )
                       )}
                     </ul>
-                  </>
-                )}
+                  ) : (
+                    <p>No additional readiness suggestions are available.</p>
+                  )}
+                </div>
 
-                {recommendation.eligibility_details?.missing_information
-                  ?.length > 0 && (
-                  <>
-                    <strong>Missing Information</strong>
-                    <ul>
-                      {recommendation.eligibility_details.missing_information.map(
-                        (item, index) => (
-                          <li key={index}>
-                            {typeof item === "string"
-                              ? formatStatus(item)
-                              : JSON.stringify(item)}
-                          </li>
-                        )
-                      )}
-                    </ul>
-                  </>
-                )}
-
-                {recommendation.eligibility_details?.uncertain_requirements
-                  ?.length > 0 && (
-                  <>
-                    <strong>Uncertain Requirements</strong>
-                    <ul>
-                      {recommendation.eligibility_details.uncertain_requirements.map(
-                        (item, index) => (
-                          <li key={index}>
-                            {typeof item === "string"
-                              ? item
-                              : JSON.stringify(item)}
-                          </li>
-                        )
-                      )}
-                    </ul>
-                  </>
-                )}
-
-                <h4>Readiness Suggestions</h4>
-
-                {recommendation.readiness_suggestions?.length > 0 ? (
-                  <ul>
-                    {recommendation.readiness_suggestions.map(
-                      (suggestion, index) => (
-                        <li key={index}>{suggestion}</li>
-                      )
-                    )}
-                  </ul>
-                ) : (
-                  <p>No additional readiness suggestions are available.</p>
-                )}
-
-                <p>
-                  <strong>Verification Status:</strong>{" "}
-                  {formatStatus(recommendation.verification_status)}
-                </p>
+                <div className="verification-row">
+                  <strong>Verification Status</strong>
+                  <span className="tag">
+                    {formatStatus(recommendation.verification_status)}
+                  </span>
+                </div>
 
                 {recommendation.is_demo && (
-                  <p className="panel-note">
+                  <p className="demo-warning">
                     This is fictional demo data. Do not treat it as a verified
                     real opportunity.
                   </p>
@@ -363,9 +446,7 @@ function RecommendationPanel({
                       alreadyTracked ||
                       savingOpportunityId === recommendation.opportunity_id
                     }
-                    onClick={() =>
-                      onSave(recommendation.opportunity_id)
-                    }
+                    onClick={() => onSave(recommendation.opportunity_id)}
                   >
                     {alreadyTracked
                       ? "Already Tracked"
@@ -418,8 +499,7 @@ function App() {
   const [freshnessError, setFreshnessError] = useState("");
 
   const [recommendations, setRecommendations] = useState([]);
-  const [recommendationsLoading, setRecommendationsLoading] =
-    useState(false);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(false);
   const [recommendationsError, setRecommendationsError] = useState("");
 
   useEffect(() => {
@@ -437,6 +517,7 @@ function App() {
 
       try {
         const data = await getOpportunities(category, search);
+
         const opportunityList = Array.isArray(data)
           ? data
           : Array.isArray(data.opportunities)
@@ -522,6 +603,7 @@ function App() {
 
       try {
         const data = await getRecommendations(DEMO_PROFILE_ID);
+
         const recommendationList = Array.isArray(data.recommendations)
           ? data.recommendations
           : [];
@@ -560,6 +642,7 @@ function App() {
 
       try {
         const data = await getStudentApplications(DEMO_PROFILE_ID);
+
         const applicationList = Array.isArray(data)
           ? data
           : Array.isArray(data.applications)
@@ -831,6 +914,14 @@ function App() {
       recommendation.eligibility_status === "Eligible"
   ).length;
 
+  const activeApplicationCount = applications.filter((application) =>
+    ["saved", "preparing", "ready_to_apply", "submitted"].includes(
+      application.status
+    )
+  ).length;
+
+  const acceptedApplicationCount = getApplicationCount("accepted");
+
   return (
     <div className="layout">
       <aside className="sidebar">
@@ -896,107 +987,171 @@ function App() {
                   Discover opportunities, understand your eligibility, and
                   manage your applications in one place.
                 </p>
-                <button
-                  className="nav-item active"
-                  onClick={() => setActivePage("Discover Opportunities")}
-                >
-                  Explore Opportunities
-                </button>
-              </div>
 
-              <div className="welcome-symbol">✦</div>
-            </section>
-
-            <section className="stats-grid">
-              <div className="stat-card">
-                <span>Opportunities Found</span>
-                <h2>{totalOpportunities}</h2>
-                <p>Available in the catalog</p>
-              </div>
-
-              <div className="stat-card">
-                <span>Eligible Recommendations</span>
-                <h2>{eligibleRecommendationCount}</h2>
-                <p>Ranked opportunities currently marked eligible</p>
-              </div>
-
-              <div className="stat-card">
-                <span>Applications Tracked</span>
-                <h2>{applications.length}</h2>
-                <p>Saved in your application tracker</p>
-              </div>
-
-              <div className="stat-card">
-                <span>Profile Completion</span>
-                <h2>{profileCompleteness?.completeness_percentage ?? 0}%</h2>
-                <p>
-                  {profileLoading
-                    ? "Loading profile..."
-                    : "Student profile completeness"}
-                </p>
-              </div>
-            </section>
-
-            <section className="content-grid">
-              <div className="panel opportunities-panel">
-                <div className="panel-heading">
-                  <div>
-                    <h2>Opportunity Discovery</h2>
-                    <p>
-                      Explore pathways for your academic and career growth.
-                    </p>
-                  </div>
-                  <span className="tag">M1 Completed</span>
-                </div>
-
-                <div className="empty-state">
-                  <div className="empty-icon">⌕</div>
-                  <h3>Your catalog is now connected!</h3>
-                  <p>
-                    Opportunities are retrieved from the backend. Open Discover
-                    Opportunities to explore the catalog.
-                  </p>
+                <div className="welcome-actions">
                   <button
                     className="nav-item active"
                     onClick={() => setActivePage("Discover Opportunities")}
                   >
-                    Discover Now
+                    Explore Opportunities
+                  </button>
+
+                  <button
+                    className="nav-item"
+                    onClick={() => setActivePage("My Profile")}
+                  >
+                    View My Profile
                   </button>
                 </div>
               </div>
+            </section>
 
-              <div className="panel">
-                <div className="panel-heading">
-                  <div>
-                    <h2>Application Overview</h2>
-                    <p>Keep track of your progress.</p>
+            <section className="stats-grid">
+              <MetricCard
+                label="Opportunities Found"
+                value={totalOpportunities}
+                description="Available in the catalog"
+              />
+
+              <MetricCard
+                label="Eligible Recommendations"
+                value={eligibleRecommendationCount}
+                description="Ranked opportunities currently marked eligible"
+              />
+
+              <MetricCard
+                label="Applications Tracked"
+                value={applications.length}
+                description="Saved in your application tracker"
+              />
+
+              <MetricCard
+                label="Profile Completion"
+                value={`${profileCompleteness?.completeness_percentage ?? 0}%`}
+                description={
+                  profileLoading
+                    ? "Loading profile..."
+                    : "Student profile completeness"
+                }
+              />
+            </section>
+
+            <section className="dashboard-overview">
+              <div className="panel application-overview-panel">
+                <SectionHeading
+                  title="Application Progress"
+                  description="A quick overview of your current application journey."
+                  tag="M3 Tracker"
+                />
+
+                {applicationsLoading && (
+                  <div className="loading-state">
+                    <p>Loading your application progress...</p>
                   </div>
-                  <span className="tag">M3</span>
-                </div>
+                )}
 
-                {applicationsLoading && <p>Loading application tracker...</p>}
                 {applicationsError && (
                   <p className="error-message">{applicationsError}</p>
                 )}
 
-                {[
-                  "saved",
-                  "preparing",
-                  "ready_to_apply",
-                  "submitted",
-                  "accepted",
-                ].map((status) => (
-                  <div className="application-row" key={status}>
-                    <span>{formatStatus(status)}</span>
-                    <strong>{getApplicationCount(status)}</strong>
+                {!applicationsLoading && !applicationsError && (
+                  <>
+                    <div className="progress-summary">
+                      <div>
+                        <span className="metric-label">Active Applications</span>
+                        <h3>{activeApplicationCount}</h3>
+                      </div>
+
+                      <div>
+                        <span className="metric-label">Accepted</span>
+                        <h3>{acceptedApplicationCount}</h3>
+                      </div>
+                    </div>
+
+                    <div className="application-status-list">
+                      {[
+                        "saved",
+                        "preparing",
+                        "ready_to_apply",
+                        "submitted",
+                        "accepted",
+                      ].map((status) => (
+                        <div className="application-row" key={status}>
+                          <span>{formatStatus(status)}</span>
+                          <strong>{getApplicationCount(status)}</strong>
+                        </div>
+                      ))}
+                    </div>
+
+                    <button
+                      className="nav-item active"
+                      onClick={() => setActivePage("Applications")}
+                    >
+                      Open Application Tracker
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <div className="panel catalog-overview-panel">
+                <SectionHeading
+                  title="Opportunity Catalog"
+                  description="Explore available pathways for your academic and career growth."
+                  tag={`${totalOpportunities} Listed`}
+                />
+
+                {loading && (
+                  <div className="loading-state">
+                    <p>Loading catalog opportunities...</p>
                   </div>
-                ))}
+                )}
+
+                {error && <p className="error-message">{error}</p>}
+
+                {!loading && !error && opportunities.length === 0 && (
+                  <div className="empty-state">
+                    <div className="empty-icon">⌕</div>
+                    <h3>No opportunities available</h3>
+                    <p>
+                      Try visiting the catalog later or changing your search
+                      filters.
+                    </p>
+                  </div>
+                )}
+
+                {!loading && !error && opportunities.length > 0 && (
+                  <div className="dashboard-opportunity-list">
+                    {opportunities.slice(0, 3).map((opportunity) => (
+                      <div
+                        className="dashboard-opportunity-item"
+                        key={opportunity.id}
+                      >
+                        <div>
+                          <span className="tag">
+                            {formatStatus(opportunity.category)}
+                          </span>
+
+                          <h3>{opportunity.title}</h3>
+
+                          <p>
+                            {opportunity.provider ||
+                              "Provider not specified"}
+                          </p>
+                        </div>
+
+                        {opportunity.is_demo && (
+                          <span className="demo-badge">DEMO</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <button
                   className="nav-item active"
-                  onClick={() => setActivePage("Applications")}
+                  onClick={() => setActivePage("Discover Opportunities")}
                 >
-                  View Application Tracker
+                  Browse Full Catalog
                 </button>
               </div>
             </section>
@@ -1014,15 +1169,11 @@ function App() {
 
         {activePage === "Discover Opportunities" && (
           <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Opportunity Catalog</h2>
-                <p>
-                  Search and explore opportunities available in your catalog.
-                </p>
-              </div>
-              <span className="tag">{totalOpportunities} Found</span>
-            </div>
+            <SectionHeading
+              title="Opportunity Catalog"
+              description="Search and explore opportunities available in your catalog."
+              tag={`${totalOpportunities} Found`}
+            />
 
             <div className="catalog-filters">
               <input
@@ -1047,6 +1198,7 @@ function App() {
 
             {loading && <p>Loading opportunities...</p>}
             {error && <p className="error-message">{error}</p>}
+
             {applicationActionError && (
               <p className="error-message">{applicationActionError}</p>
             )}
@@ -1071,9 +1223,11 @@ function App() {
                     <div className="opportunity-card-header">
                       <div>
                         <span className="tag">
-                          {opportunity.category?.replaceAll("_", " ")}
+                          {formatStatus(opportunity.category)}
                         </span>
+
                         <h3>{opportunity.title}</h3>
+
                         <p>{opportunity.provider || "Provider not specified"}</p>
                       </div>
 
@@ -1088,9 +1242,11 @@ function App() {
                       <span>
                         Location: {opportunity.location || "Not specified"}
                       </span>
+
                       <span>
                         Deadline: {opportunity.deadline || "Not specified"}
                       </span>
+
                       <span>
                         Funding: {opportunity.funding_amount || "Not specified"}
                       </span>
@@ -1109,7 +1265,7 @@ function App() {
 
                     <p>
                       Verification:{" "}
-                      {opportunity.verification_status || "Not specified"}
+                      {formatStatus(opportunity.verification_status)}
                     </p>
 
                     {opportunity.source_url && (
@@ -1152,41 +1308,30 @@ function App() {
 
         {activePage === "My Profile" && (
           <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Student Profile</h2>
-                <p>
-                  Your academic information used by the eligibility engine.
-                </p>
-              </div>
-              <span className="tag">
-                {profileCompleteness?.completeness_percentage ?? 0}% Complete
-              </span>
-            </div>
+            <SectionHeading
+              title="Student Profile"
+              description="Your academic information used by the eligibility engine."
+              tag={`${profileCompleteness?.completeness_percentage ?? 0}% Complete`}
+            />
 
             {profileLoading && <p>Loading student profile...</p>}
             {profileError && <p className="error-message">{profileError}</p>}
 
             {studentProfile && (
               <>
-                <div className="stats-grid">
-                  <div className="stat-card">
-                    <span>Completed Fields</span>
-                    <h2>
-                      {profileCompleteness?.completed_fields ?? 0}/
-                      {profileCompleteness?.total_required_fields ?? 8}
-                    </h2>
-                  </div>
+                <section className="stats-grid">
+                  <MetricCard
+                    label="Completed Fields"
+                    value={`${profileCompleteness?.completed_fields ?? 0}/${profileCompleteness?.total_required_fields ?? 8}`}
+                    description="Required profile fields"
+                  />
 
-                  <div className="stat-card">
-                    <span>Profile Status</span>
-                    <h2>
-                      {profileCompleteness?.is_complete
-                        ? "Complete"
-                        : "Incomplete"}
-                    </h2>
-                  </div>
-                </div>
+                  <MetricCard
+                    label="Profile Status"
+                    value={profileCompleteness?.is_complete ? "Complete" : "Incomplete"}
+                    description="Profile completeness"
+                  />
+                </section>
 
                 <div className="opportunity-list">
                   <article className="opportunity-card">
@@ -1222,15 +1367,11 @@ function App() {
 
         {activePage === "Eligibility" && (
           <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Eligibility Checker</h2>
-                <p>
-                  Evaluate opportunity requirements against your student profile.
-                </p>
-              </div>
-              <span className="tag">M2</span>
-            </div>
+            <SectionHeading
+              title="Eligibility Checker"
+              description="Evaluate opportunity requirements against your student profile."
+              tag="M2"
+            />
 
             {profileError && <p className="error-message">{profileError}</p>}
 
@@ -1244,6 +1385,7 @@ function App() {
                 }}
               >
                 <option value="">Select an opportunity</option>
+
                 {opportunities.map((opportunity) => (
                   <option key={opportunity.id} value={opportunity.id}>
                     {opportunity.title}
@@ -1294,31 +1436,33 @@ function App() {
                   [
                     "Failed Requirements",
                     eligibilityResult.failed_requirements || [],
-                    (item) =>
-                      typeof item === "string" ? item : JSON.stringify(item),
+                    formatEligibilityItem,
                   ],
                   [
                     "Missing Information",
                     eligibilityResult.missing_information ||
                       eligibilityResult.missing_info ||
                       [],
-                    (item) =>
-                      typeof item === "string" ? item : JSON.stringify(item),
+                    formatEligibilityItem,
                   ],
                   [
                     "Uncertain Requirements",
                     eligibilityResult.uncertain_requirements || [],
-                    (item) =>
-                      typeof item === "string" ? item : JSON.stringify(item),
+                    formatEligibilityItem,
                   ],
                 ].map(([heading, items, renderItem]) => (
                   <div key={heading}>
                     <h4>{heading}</h4>
-                    <ul>
-                      {items.map((item, index) => (
-                        <li key={index}>{renderItem(item)}</li>
-                      ))}
-                    </ul>
+
+                    {items.length > 0 ? (
+                      <ul>
+                        {items.map((item, index) => (
+                          <li key={index}>{renderItem(item)}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>No details recorded in this category.</p>
+                    )}
                   </div>
                 ))}
               </article>
@@ -1333,16 +1477,11 @@ function App() {
 
         {activePage === "Applications" && (
           <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Application Tracker</h2>
-                <p>
-                  Organize saved opportunities and monitor your application
-                  progress.
-                </p>
-              </div>
-              <span className="tag">{applications.length} Tracked</span>
-            </div>
+            <SectionHeading
+              title="Application Tracker"
+              description="Organize saved opportunities and monitor your application progress."
+              tag={`${applications.length} Tracked`}
+            />
 
             {applicationsLoading && <p>Loading application tracker...</p>}
             {applicationsError && (
@@ -1362,6 +1501,7 @@ function App() {
                     You haven't saved any opportunities yet. Explore the catalog
                     and save opportunities here.
                   </p>
+
                   <button
                     className="nav-item active"
                     onClick={() => setActivePage("Discover Opportunities")}
@@ -1379,10 +1519,12 @@ function App() {
                       <span className="tag">
                         {formatStatus(application.status)}
                       </span>
+
                       <h3>
                         {application.opportunity_title ||
                           application.opportunity_id}
                       </h3>
+
                       <p>{application.provider || "Provider not specified"}</p>
                     </div>
                   </div>
@@ -1394,9 +1536,11 @@ function App() {
                         ? formatStatus(application.category)
                         : "Not specified"}
                     </span>
+
                     <span>
                       Deadline: {application.deadline || "Not specified"}
                     </span>
+
                     <span>
                       Saved:{" "}
                       {application.saved_at
@@ -1444,9 +1588,7 @@ function App() {
                       <button
                         className="nav-item active"
                         disabled={updatingApplicationId === application.id}
-                        onClick={() =>
-                          handleUpdateApplication(application.id)
-                        }
+                        onClick={() => handleUpdateApplication(application.id)}
                       >
                         {updatingApplicationId === application.id
                           ? "Updating..."
@@ -1456,9 +1598,7 @@ function App() {
                       <button
                         className="nav-item"
                         disabled={deletingApplicationId === application.id}
-                        onClick={() =>
-                          handleDeleteApplication(application.id)
-                        }
+                        onClick={() => handleDeleteApplication(application.id)}
                       >
                         {deletingApplicationId === application.id
                           ? "Removing..."
@@ -1471,60 +1611,57 @@ function App() {
             </div>
 
             <p className="panel-note">
-              This tracker stores your progress locally through the project
-              backend. It does not submit applications to external websites.
+              This tracker stores your progress through the project backend.
+              It does not submit applications to external websites.
             </p>
           </section>
         )}
 
         {activePage === "Source Monitoring" && (
           <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Source Monitoring</h2>
-                <p>
-                  Review recorded freshness metadata for catalog opportunities.
-                </p>
-              </div>
-              <span className="tag">M4 Operational Review</span>
-            </div>
+            <SectionHeading
+              title="Source Monitoring"
+              description="Review recorded freshness metadata for catalog opportunities."
+              tag="M4 Operational Review"
+            />
 
             <p className="panel-note">
               This page displays freshness records stored by the backend. It
               does not currently perform live website checks or independently
-              verify opportunity content. Demo records are fictional and are
-              shown for testing only.
+              verify opportunity content. Demo records are fictional and shown
+              for testing only.
             </p>
 
             <section className="stats-grid">
-              <div className="stat-card">
-                <span>Catalog Records</span>
-                <h2>{freshnessRecords.length}</h2>
-                <p>Records returned for monitoring</p>
-              </div>
+              <MetricCard
+                label="Catalog Records"
+                value={freshnessRecords.length}
+                description="Records returned for monitoring"
+              />
 
-              <div className="stat-card">
-                <span>Fresh</span>
-                <h2>{freshnessCount("fresh")}</h2>
-                <p>Within configured check interval</p>
-              </div>
+              <MetricCard
+                label="Fresh"
+                value={freshnessCount("fresh")}
+                description="Within configured check interval"
+              />
 
-              <div className="stat-card">
-                <span>Stale</span>
-                <h2>{freshnessCount("stale")}</h2>
-                <p>Past configured check interval</p>
-              </div>
+              <MetricCard
+                label="Stale"
+                value={freshnessCount("stale")}
+                description="Past configured check interval"
+              />
 
-              <div className="stat-card">
-                <span>Never Verified</span>
-                <h2>{freshnessCount("never_verified")}</h2>
-                <p>No successful verification timestamp</p>
-              </div>
+              <MetricCard
+                label="Never Verified"
+                value={freshnessCount("never_verified")}
+                description="No successful verification timestamp"
+              />
             </section>
 
             {freshnessLoading && (
               <p>Loading freshness information for catalog records...</p>
             )}
+
             {freshnessError && (
               <p className="error-message">{freshnessError}</p>
             )}
@@ -1553,7 +1690,9 @@ function App() {
                         <span className="tag">
                           {formatStatus(record.category)}
                         </span>
+
                         <h3>{record.title}</h3>
+
                         <p>{record.provider || "Provider not specified"}</p>
                       </div>
 
@@ -1566,10 +1705,12 @@ function App() {
                       <span>
                         Freshness: <strong>{formatStatus(state)}</strong>
                       </span>
+
                       <span>
                         Check Status:{" "}
                         {formatStatus(record.freshness?.source_check_status)}
                       </span>
+
                       <span>
                         Check Interval:{" "}
                         {record.freshness?.source_check_interval_days ??
@@ -1615,8 +1756,8 @@ function App() {
 
                     {record.is_demo && (
                       <p className="panel-note">
-                        Fictional demo opportunity. Do not treat this record as a
-                        verified real listing.
+                        Fictional demo opportunity. Do not treat this record as
+                        a verified real listing.
                       </p>
                     )}
                   </article>
