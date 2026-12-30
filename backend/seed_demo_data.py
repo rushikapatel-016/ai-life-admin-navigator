@@ -2,6 +2,7 @@
 import json
 
 from database import get_connection
+from student_repository import create_student_profile, get_student_profile
 
 
 DEMO_OPPORTUNITIES = [
@@ -50,6 +51,24 @@ DEMO_OPPORTUNITIES = [
 ]
 
 
+DEMO_PROFILE = {
+    "id": "student-demo-001",
+    "full_name": "Demo Student",
+    "country": "India",
+    "state": "Gujarat",
+    "education_level": "undergraduate",
+    "degree": "Bachelor of Engineering",
+    "field_of_study": "Computer Engineering",
+    "institution": "Demo Engineering College",
+    "current_year": 3,
+    "graduation_year": 2027,
+    "academic_score": 8.0,
+    "academic_score_type": "cgpa",
+    "created_at": None,
+    "updated_at": None,
+}
+
+
 def seed_demo_opportunities():
     connection = get_connection()
 
@@ -94,3 +113,11 @@ def seed_demo_opportunities():
 
     finally:
         connection.close()
+
+
+def seed_demo_profile():
+    if get_student_profile(DEMO_PROFILE["id"]) is None:
+        create_student_profile(DEMO_PROFILE)
+        print("Demo student profile initialized successfully.")
+    else:
+        print("Demo student profile already exists.")
