@@ -240,118 +240,123 @@ The application follows a modular monolithic architecture with separate API rout
 This keeps the MVP maintainable while providing a foundation for future expansion.
 
 ---
+## 🏛️ System Architecture
 
-## System Architecture
+<div align="center">
 
-The architecture separates the presentation layer, API layer, core business logic, intelligence services, local collection pipeline, and persistence layer.
+### AI Life-Admin Navigator
+*An intelligent, modular platform for student opportunity discovery and guidance.*
+
+</div>
 
 ```mermaid
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "background": "#FFFFFF",
+    "primaryColor": "#EAF5FF",
+    "primaryTextColor": "#183B56",
+    "primaryBorderColor": "#91C9F7",
+    "lineColor": "#8ABDE8",
+    "secondaryColor": "#F5FAFF",
+    "tertiaryColor": "#FFFFFF",
+    "clusterBkg": "#F5FAFF",
+    "clusterBorder": "#B7DDFB",
+    "fontFamily": "Inter, Segoe UI, sans-serif"
+  }
+}}%%
+
 flowchart TB
-    STUDENT["Student"]
 
-    subgraph FRONTEND["Presentation Layer"]
-        UI["React + Vite Frontend"]
-        DASH["Dashboard & Navigation"]
-        DISCOVER["Opportunity Discovery"]
-        PROFILE["Profile & Eligibility UI"]
-        TRACKER["Application Tracker"]
-        RECOMMEND["Recommendation Cards"]
-        MONITOR["Source Monitoring & Guidance UI"]
+    U(["🎓 Student"])
 
-        UI --> DASH
-        UI --> DISCOVER
-        UI --> PROFILE
-        UI --> TRACKER
-        UI --> RECOMMEND
-        UI --> MONITOR
+    subgraph FRONTEND["01 · PRESENTATION LAYER"]
+        direction TB
+        UI["React + Vite<br/>Student Dashboard & Interface"]
+        PAGES["Opportunity Discovery · Profile<br/>Eligibility · Applications · Guidance"]
+        UI --> PAGES
     end
 
-    subgraph API["Backend API Layer"]
-        FASTAPI["FastAPI REST API"]
-        ROUTES["Modular API Routes"]
-        VALIDATION["Request Validation"]
-        FASTAPI --> ROUTES
-        ROUTES --> VALIDATION
+    subgraph BACKEND["02 · APPLICATION LAYER"]
+        direction TB
+        API["FastAPI<br/>REST API & Request Handling"]
+
+        subgraph CORE["CORE SERVICES"]
+            direction LR
+            PROFILE["Student Profile"]
+            CATALOG["Opportunity Catalog"]
+            ELIGIBILITY["Eligibility Engine"]
+            TRACKER["Application Tracker"]
+        end
+
+        subgraph INTELLIGENCE["INTELLIGENCE SERVICES"]
+            direction LR
+            RECOMMEND["Recommendation Engine"]
+            GUIDANCE["Rule-Based AI Guidance"]
+            FRESHNESS["Source Freshness Tracking"]
+        end
+
+        subgraph COLLECTION["LOCAL DATA COLLECTION"]
+            direction LR
+            VALIDATION["Record Validation"]
+            DEDUP["Duplicate Detection"]
+            REGISTRY["Source Registry"]
+        end
+
+        API --> CORE
+        API --> INTELLIGENCE
+        API --> COLLECTION
     end
 
-    subgraph CORE["Core Business Services"]
-        CATALOG["Opportunity Catalog"]
-        STUDENTS["Student Profile Service"]
-        ELIGIBILITY["Deterministic Eligibility Engine"]
-        APPLICATIONS["Application Tracking Service"]
+    DB[("SQLite Database<br/>Local Persistent Storage")]
+
+    U --> UI
+    PAGES <-->|HTTP / JSON| API
+    CORE <--> DB
+    INTELLIGENCE <--> CORE
+    COLLECTION --> CATALOG
+    COLLECTION <--> DB
+
+    subgraph FUTURE["FUTURE EXTENSIONS · NOT IMPLEMENTED"]
+        direction LR
+        EXT["External Data Integrations"]
+        LLM["LLM-Powered Assistance"]
+        AUTH["Authentication & Cloud Deployment"]
     end
 
-    subgraph INTELLIGENCE["Opportunity Intelligence"]
-        FRESHNESS["Source Freshness Metadata"]
-        GUIDANCE["Rule-Based Guidance"]
-        MATCHING["Explainable Recommendation Engine"]
-        COMPLETENESS["Profile Completeness & Readiness"]
-    end
+    API -.-> FUTURE
 
-    subgraph PIPELINE["Local Collection Pipeline"]
-        REGISTRY["Local Source Registry"]
-        COLLECT["Collection Service"]
-        CHECK["Validation & Duplicate Detection"]
-        SUMMARY["Accepted / Rejected / Duplicate Summary"]
+    classDef user fill:#FFFFFF,stroke:#91C9F7,color:#183B56,stroke-width:2px
+    classDef frontend fill:#EAF5FF,stroke:#91C9F7,color:#183B56,stroke-width:1.5px
+    classDef backend fill:#DCEEFF,stroke:#7DB8E8,color:#183B56,stroke-width:1.5px
+    classDef service fill:#FFFFFF,stroke:#A7D3F5,color:#244C6A,stroke-width:1px
+    classDef intelligence fill:#F0F8FF,stroke:#91C9F7,color:#244C6A,stroke-width:1px
+    classDef collection fill:#F8FCFF,stroke:#B7DDFB,color:#244C6A,stroke-width:1px
+    classDef database fill:#E4F2FF,stroke:#76B4E6,color:#183B56,stroke-width:2px
+    classDef future fill:#FFFFFF,stroke:#B9CFE0,color:#70869A,stroke-width:1px,stroke-dasharray:5 5
 
-        REGISTRY --> COLLECT
-        COLLECT --> CHECK
-        CHECK --> SUMMARY
-    end
+    class U user
+    class UI,PAGES frontend
+    class API backend
+    class PROFILE,CATALOG,ELIGIBILITY,TRACKER service
+    class RECOMMEND,GUIDANCE,FRESHNESS intelligence
+    class VALIDATION,DEDUP,REGISTRY collection
+    class DB database
+    class EXT,LLM,AUTH future
 
-    subgraph DATA["Persistence Layer"]
-        REPOSITORIES["Database Repositories"]
-        SQLITE[("SQLite Database")]
-        LOCALDATA["Local Curated / Sample Opportunity Data"]
-
-        REPOSITORIES --> SQLITE
-        LOCALDATA --> SQLITE
-    end
-
-    FUTURE["Future Extensions<br/>Approved External Sources<br/>Optional LLM Assistance<br/>Authentication & Deployment"]
-
-    STUDENT --> UI
-    UI --> FASTAPI
-    VALIDATION --> CATALOG
-    VALIDATION --> STUDENTS
-    VALIDATION --> ELIGIBILITY
-    VALIDATION --> APPLICATIONS
-
-    CATALOG --> FRESHNESS
-    STUDENTS --> COMPLETENESS
-    STUDENTS --> GUIDANCE
-    CATALOG --> GUIDANCE
-    ELIGIBILITY --> MATCHING
-    COMPLETENESS --> MATCHING
-    CATALOG --> MATCHING
-    APPLICATIONS --> MATCHING
-
-    CATALOG --> REPOSITORIES
-    STUDENTS --> REPOSITORIES
-    APPLICATIONS --> REPOSITORIES
-    FRESHNESS --> REPOSITORIES
-    CHECK --> REPOSITORIES
-
-    FUTURE -. "Not implemented" .-> API
-
-    classDef user fill:#E8EAF6,stroke:#5C6BC0,color:#1A237E
-    classDef frontend fill:#E0F7FA,stroke:#00838F,color:#004D40
-    classDef api fill:#E8F5E9,stroke:#388E3C,color:#1B5E20
-    classDef core fill:#FFF3E0,stroke:#F57C00,color:#E65100
-    classDef intelligence fill:#F3E5F5,stroke:#8E24AA,color:#4A148C
-    classDef pipeline fill:#FCE4EC,stroke:#C2185B,color:#880E4F
-    classDef data fill:#ECEFF1,stroke:#546E7A,color:#263238
-    classDef future fill:#FAFAFA,stroke:#9E9E9E,color:#616161,stroke-dasharray: 5 5
-
-    class STUDENT user
-    class UI,DASH,DISCOVER,PROFILE,TRACKER,RECOMMEND,MONITOR frontend
-    class FASTAPI,ROUTES,VALIDATION api
-    class CATALOG,STUDENTS,ELIGIBILITY,APPLICATIONS core
-    class FRESHNESS,GUIDANCE,MATCHING,COMPLETENESS intelligence
-    class REGISTRY,COLLECT,CHECK,SUMMARY pipeline
-    class REPOSITORIES,SQLITE,LOCALDATA data
-    class FUTURE future
+    style FRONTEND fill:#F5FAFF,stroke:#A7D3F5,stroke-width:1.5px
+    style BACKEND fill:#FFFFFF,stroke:#91C9F7,stroke-width:2px
+    style CORE fill:#F8FCFF,stroke:#C0DFF6
+    style INTELLIGENCE fill:#EFF8FF,stroke:#A7D3F5
+    style COLLECTION fill:#FFFFFF,stroke:#C0DFF6
+    style FUTURE fill:#FFFFFF,stroke:#B9CFE0,stroke-dasharray:5 5
 ```
+
+<div align="center">
+
+**Clean Architecture · Explainable Intelligence · Local-First Design**
+
+</div>
 
 ### Architecture Summary
 
