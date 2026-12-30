@@ -13,6 +13,11 @@ from collection_routes import router as collection_router
 from source_registry_routes import router as source_registry_router
 from recommendation_routes import router as recommendation_router
 
+from init_database import initialize_database
+
+
+initialize_database()
+
 
 app = FastAPI(
     title="AI Life-Admin Navigator",
