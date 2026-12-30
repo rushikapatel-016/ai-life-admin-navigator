@@ -10,6 +10,8 @@
   <img src="https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge&logo=react" alt="React"/>
   <img src="https://img.shields.io/badge/Database-SQLite-003B57?style=for-the-badge&logo=sqlite" alt="SQLite"/>
   <img src="https://img.shields.io/badge/Testing-Pytest-0A9EDC?style=for-the-badge&logo=pytest" alt="Pytest"/>
+  <img src="https://img.shields.io/badge/Frontend%20Deployment-Vercel-black?style=for-the-badge&logo=vercel" alt="Vercel"/>
+  <img src="https://img.shields.io/badge/Backend%20Deployment-Render-46E3B7?style=for-the-badge&logo=render" alt="Render"/>
 </p>
 
 ---
@@ -22,7 +24,7 @@ Students often encounter fragmented information, complicated eligibility conditi
 
 The platform brings opportunity discovery, transparent eligibility evaluation, application progress tracking, source-freshness metadata, and personalized guidance into a structured web application.
 
-The project combines a React frontend, FastAPI REST backend, SQLite persistence, structured student profiles, a deterministic eligibility engine, application tracking, operational freshness monitoring, a rule-based guidance service, local opportunity collection and validation, and explainable personalized recommendations.
+The project combines a React frontend, FastAPI REST backend, SQLite database, structured student profiles, a deterministic eligibility engine, application tracking, operational freshness monitoring, a rule-based guidance service, local opportunity collection and validation, and explainable personalized recommendations.
 
 ### Current Implementation
 
@@ -35,10 +37,13 @@ The project combines a React frontend, FastAPI REST backend, SQLite persistence,
 - M6 — Local Opportunity Collection Pipeline
 - M7 — Student Readiness and Personalized Recommendations
 - M8 — Final UI Polish and User Experience
+- M11 — Free Development Deployment
 
-**Project status: M0–M8 implemented.**
+**Project status: M0–M8 implemented. M11 deployed in a free development environment.**
 
-The current application is a locally operated MVP using curated and sample opportunity data. External integrations and production deployment remain future extensions.
+The application uses curated and sample opportunity data. The frontend and backend are deployed and communicating successfully. The current deployment is intended for development, demonstration, and portfolio presentation.
+
+External integrations, authentication, durable cloud database storage, and production-grade operational readiness remain future extensions.
 
 ---
 
@@ -51,7 +56,7 @@ The current application is a locally operated MVP using curated and sample oppor
 - Keyword-based search
 - Category-based filtering
 - Opportunity details including provider, description, deadline, location, funding, and eligibility criteria
-- SQLite persistence and Pydantic validation
+- SQLite database storage and Pydantic validation
 - Opportunity retrieval by ID
 - React frontend integration
 - Clearly identified demo opportunity records
@@ -191,7 +196,9 @@ M7 ranks catalog opportunities for a student using explainable rules and existin
 - Option to save a recommendation to the application tracker
 - Automated service and route tests
 
-Match scores represent relevance, not acceptance probability. Eligibility remains separately evaluated by the deterministic eligibility engine. Opportunities without structured requirements are marked Uncertain rather than assumed eligible.
+Match scores represent relevance, not acceptance probability. Eligibility remains separately evaluated by the deterministic eligibility engine.
+
+Opportunities without structured requirements are marked Uncertain rather than assumed eligible.
 
 Guidance is informational and does not determine, guarantee, or override eligibility results. The deterministic eligibility engine remains responsible for eligibility evaluation.
 
@@ -213,7 +220,41 @@ M8 focuses on improving the usability, responsiveness, and operational behavior 
 - Recovery verification after restarting the backend
 - Frontend production build validation
 
-M8 completes the main MVP implementation and user-experience review. Production deployment and external integrations remain future development.
+M8 completes the main MVP implementation and user-experience review. Deployment is documented under M11. External integrations and production-grade deployment remain future improvements.
+
+### 11. Deployment and Production Readiness — M11
+
+The frontend and backend have been deployed to free development hosting services.
+
+#### Deployment Configuration
+
+- React frontend deployed using Vercel
+- FastAPI backend deployed using Render
+- Frontend-to-backend API connectivity configured
+- Backend health endpoint verified
+- SQLite database and demo records initialized during backend startup
+- Deployed opportunity catalog endpoint verified
+- Deployed student profile endpoint verified
+- Deployed recommendation endpoint verified
+- Deployed application tracker endpoint verified
+- Dashboard successfully loads data from the deployed backend
+- Deployment logs reviewed for successful startup and API responses
+
+#### Database Persistence Limitation
+
+- The deployed backend currently uses SQLite on Render's free service filesystem.
+- Persistent disk storage requires a paid Render plan and has not been configured.
+- SQLite data may be lost when the service restarts, redeploys, or its temporary filesystem is reset.
+- Demo records are initialized during application startup.
+- Reliable persistence of user-created application tracking data across restarts is not guaranteed.
+
+#### Deployment Scope
+
+The current deployment is intended for development, demonstration, and portfolio presentation.
+
+It is not a production-ready multi-user service. Authentication, authorization, durable cloud database storage, and production-grade operational reliability remain future improvements.
+
+M11 deployment is complete for the current free development environment, with persistent database storage documented as a known limitation.
 
 ---
 
@@ -223,8 +264,10 @@ M8 completes the main MVP implementation and user-experience review. Production 
 |---|---|
 | Frontend | React |
 | Frontend Build Tool | Vite |
+| Frontend Hosting | Vercel |
 | Backend Language | Python |
 | Backend Framework | FastAPI |
+| Backend Hosting | Render |
 | API Architecture | REST |
 | Database | SQLite |
 | Data Validation | Pydantic |
@@ -278,7 +321,7 @@ flowchart TB
 
     STUDENT(["🎓 STUDENT<br/>Opportunity Seeker"])
 
-    subgraph PRESENTATION["01  ·  PRESENTATION LAYER"]
+    subgraph PRESENTATION["01 · PRESENTATION LAYER"]
         direction TB
         FRONTEND["React + Vite<br/><b>Student Web Interface</b>"]
 
@@ -294,7 +337,7 @@ flowchart TB
         FRONTEND --> UI_MODULES
     end
 
-    subgraph APPLICATION["02  ·  APPLICATION LAYER"]
+    subgraph APPLICATION["02 · APPLICATION LAYER"]
         direction TB
         API["FastAPI<br/><b>REST API & Request Handling</b>"]
 
@@ -325,7 +368,7 @@ flowchart TB
         API --> COLLECTION
     end
 
-    DATABASE[("SQLite<br/><b>Local Persistent Storage</b>")]
+    DATABASE[("SQLite<br/><b>Application Data Storage</b>")]
 
     STUDENT --> FRONTEND
     UI_MODULES <-->|HTTP / JSON| API
@@ -338,11 +381,11 @@ flowchart TB
     COLLECTION --> CATALOG
     COLLECTION <--> DATABASE
 
-    subgraph FUTURE["03  ·  FUTURE EXTENSIONS  ·  NOT IMPLEMENTED"]
+    subgraph FUTURE["03 · FUTURE EXTENSIONS · NOT IMPLEMENTED"]
         direction LR
         EXTERNAL["Approved External<br/>Data Integrations"]
         LLM["Optional LLM<br/>Assistance"]
-        CLOUD["Authentication &<br/>Cloud Deployment"]
+        CLOUD["Authentication &<br/>Production Infrastructure"]
     end
 
     API -.-> FUTURE
@@ -391,8 +434,10 @@ flowchart TB
 | Core Services | Profiles, opportunity catalog, eligibility evaluation, application tracking |
 | Intelligence Services | Rule-based guidance, personalized recommendations, source freshness monitoring |
 | Collection Pipeline | Local data collection, validation, duplicate detection |
-| SQLite | Persistent storage for application data |
-| Future Extensions | Approved external data integrations and optional LLM assistance |
+| SQLite | Storage for application data |
+| Vercel | Frontend development deployment |
+| Render | Backend development deployment |
+| Future Extensions | Approved external data integrations, optional LLM assistance, authentication, and production infrastructure |
 
 ### Key Design Principles
 
@@ -582,11 +627,11 @@ python init_database.py
 python -m uvicorn main:app --reload
 ```
 
-Backend URL: http://127.0.0.1:8000
+Backend URL: `http://127.0.0.1:8000`
 
-Swagger API Documentation: http://127.0.0.1:8000/docs
+Swagger API Documentation: `http://127.0.0.1:8000/docs`
 
-Health Endpoint: http://127.0.0.1:8000/health
+Health Endpoint: `http://127.0.0.1:8000/health`
 
 ### 3. Setup Frontend
 
@@ -598,7 +643,34 @@ npm install
 npm run dev
 ```
 
-Frontend URL: http://localhost:5173
+Frontend URL: `http://localhost:5173`
+
+---
+
+## Deployment
+
+### Development Deployment
+
+| Component | Platform | Deployment Status |
+|---|---|---|
+| React Frontend | Vercel | Deployed |
+| FastAPI Backend | Render | Deployed |
+| API Connectivity | Frontend to Backend | Verified |
+| SQLite Database | Render Free Filesystem | Initialized; persistence not guaranteed |
+
+The deployed frontend communicates with the deployed backend and successfully retrieves dashboard information.
+
+### Deployment Limitations
+
+- The application uses free development hosting.
+- Render's free filesystem does not provide guaranteed durable SQLite storage.
+- Database contents may be lost during service restarts, redeployments, or filesystem resets.
+- Demo records are initialized during backend startup.
+- Saved user application tracking records are not guaranteed to persist across restarts.
+- Authentication and multi-user authorization are not implemented.
+- The deployment is not intended for production use with real student data.
+
+Persistent database storage and production-grade deployment remain future improvements.
 
 ---
 
@@ -650,6 +722,8 @@ python -m pytest
 | Backend automated test suite | 79 passed |
 | Backend warning | 1 non-blocking Starlette deprecation warning |
 
+The 79-test result is the latest recorded backend suite from M7. It is not claimed as a newly rerun test suite during deployment.
+
 ### M8 Frontend and User Experience Validation
 
 | Validation | Result |
@@ -659,7 +733,7 @@ python -m pytest
 | Opportunity discovery and filtering | Manually verified |
 | Profile and eligibility pages | Manually verified |
 | Application tracker CRUD | Manually verified |
-| Application status persistence after refresh | Verified |
+| Application status persistence after refresh | Verified locally |
 | Personalized recommendation cards | Manually verified |
 | Recommendation save-to-tracker workflow | Manually verified |
 | Source Monitoring UI | Verified |
@@ -674,7 +748,23 @@ python -m pytest
 | Responsive layout at 1366 × 768 | Reviewed |
 | Responsive layout at 1440 × 900 | Reviewed |
 
-The 79-test result is the latest recorded backend suite from M7. M8 includes frontend manual validation and a successful production build; the backend suite was not claimed as newly rerun during M8.
+### M11 Deployed Environment Validation
+
+| Validation | Result |
+|---|---|
+| Render backend startup | Successful |
+| Database initialization | Successful |
+| Demo opportunity records initialized | Successful |
+| Demo student profile initialized | Successful |
+| Backend health endpoint | HTTP 200 |
+| Opportunity catalog endpoint | HTTP 200 |
+| Student profile endpoint | HTTP 200 |
+| Profile completeness endpoint | HTTP 200 |
+| Recommendation endpoint | HTTP 200 |
+| Application tracker endpoint | HTTP 200 |
+| Frontend backend connection | Successful |
+| Dashboard data loading | Verified |
+| Persistent database storage | Not configured on free plan |
 
 ---
 
@@ -697,7 +787,7 @@ The project follows an incremental development approach, prioritizing a dependab
 | M8 | Final UI Polish and User Experience | Complete |
 | M9 | Documentation and Portfolio Presentation | In Progress |
 | M10 | GitHub Repository Finalization | Planned |
-| M11 | Deployment and Production Readiness | Planned |
+| M11 | Deployment and Production Readiness | Complete — Free Development Deployment |
 | M12 | Portfolio Completion and Project Showcase | Planned |
 
 ### M0 — Technical Foundation
@@ -824,18 +914,21 @@ The project follows an incremental development approach, prioritizing a dependab
 
 ### M11 — Deployment and Production Readiness
 
-Planned future development:
+**Status: Deployed — Free Development Environment**
 
-- Select an appropriate deployment platform
-- Configure frontend and backend deployment
-- Review environment configuration
-- Configure production database strategy
-- Verify deployed API connectivity
-- Review error handling and monitoring
-- Test deployed application behavior
-- Document deployment instructions
+- Deployed React frontend using Vercel
+- Deployed FastAPI backend using Render
+- Configured frontend and backend deployment
+- Reviewed environment configuration
+- Initialized SQLite database and demo records on backend startup
+- Verified deployed API connectivity
+- Reviewed error handling and deployment logs
+- Tested deployed application dashboard behavior
+- Verified opportunity catalog, student profile, recommendations, and application tracker API responses
+- Confirmed frontend successfully displays deployed backend data
+- Documented free-tier database persistence limitations
 
-Deployment has not been implemented in the current MVP.
+The deployment is complete for development and portfolio demonstration. Durable database storage and production-grade operational reliability remain future improvements.
 
 ### M12 — Portfolio Completion and Project Showcase
 
@@ -843,9 +936,7 @@ Deployment has not been implemented in the current MVP.
 - Add verified application screenshots
 - Explain architecture and technical decisions
 - Document project scope and limitations
-- Highlight explainable eligibility and recommendation logic
-- Present implementation milestones and engineering learnings
-- Prepare the project for portfolio and internship review
+- Finalize the portfolio presentation
 
 ---
 
@@ -857,6 +948,7 @@ Potential future improvements include:
 - Expand supported structured eligibility criteria
 - Add optional LLM guidance with privacy safeguards
 - Add authentication and multi-user authorization
+- Introduce durable cloud database storage
 - Improve deployment, monitoring, and operational reliability
 - Consider external source integrations only as a separately scoped future feature, subject to source permissions and reliability review
 
@@ -881,7 +973,10 @@ The current implementation is an evolving MVP.
 - Guidance and recommendations are informational and do not determine or guarantee eligibility.
 - Guidance must not be interpreted as a substitute for official opportunity requirements.
 - Demo opportunity records are fictional and must not be interpreted as verified real-world opportunities.
-- Production deployment has not been implemented.
+- The application is deployed using free development hosting.
+- Render's free filesystem does not guarantee durable SQLite storage.
+- Database contents and user-created application tracking records may be lost after service restarts or redeployments.
+- Production-grade deployment, authentication, authorization, and durable cloud database storage have not been implemented.
 
 ---
 
@@ -940,8 +1035,12 @@ Built with curiosity, engineering discipline, and a vision for smarter student o
 
 ---
 
-### Project Status
+## Project Status
 
-**M0–M8 implemented.**
+**M0–M8 implemented. M11 deployed in a free development environment.**
 
-The platform currently uses local curated/sample data. External portal access, automatic third-party website collection, live source verification, authentication, deployment, and external LLM integration are not implemented.
+The platform currently uses curated/sample data. The React frontend is deployed on Vercel and the FastAPI backend on Render, with successful API connectivity and dashboard data loading.
+
+External portal access, automatic third-party website collection, live source verification, authentication, durable cloud database storage, production-grade deployment, and external LLM integration are not implemented.
+
+The deployed application is intended for development, demonstration, and portfolio presentation. Persistent SQLite data on Render's free filesystem is not guaranteed across service restarts or redeployments.
