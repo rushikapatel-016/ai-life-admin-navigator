@@ -1,4 +1,3 @@
-
 # AI Life-Admin Navigator
 
 ### Student Opportunity Intelligence Platform
@@ -240,11 +239,13 @@ The application follows a modular monolithic architecture with separate API rout
 This keeps the MVP maintainable while providing a foundation for future expansion.
 
 ---
+
 ## 🏛️ System Architecture
 
 <div align="center">
 
 ### AI Life-Admin Navigator
+
 *An intelligent, modular platform for student opportunity discovery and guidance.*
 
 </div>
@@ -263,44 +264,60 @@ This keeps the MVP maintainable while providing a foundation for future expansio
     "clusterBkg": "#F5FAFF",
     "clusterBorder": "#B7DDFB",
     "fontFamily": "Inter, Segoe UI, sans-serif"
+  },
+  "flowchart": {
+    "curve": "basis",
+    "nodeSpacing": 35,
+    "rankSpacing": 50,
+    "padding": 18,
+    "htmlLabels": true
   }
 }}%%
 
 flowchart TB
 
-    U(["🎓 Student"])
+    STUDENT(["🎓 STUDENT<br/>Opportunity Seeker"])
 
-    subgraph FRONTEND["01 · PRESENTATION LAYER"]
+    subgraph PRESENTATION["01  ·  PRESENTATION LAYER"]
         direction TB
-        UI["React + Vite<br/>Student Dashboard & Interface"]
-        PAGES["Opportunity Discovery · Profile<br/>Eligibility · Applications · Guidance"]
-        UI --> PAGES
+        FRONTEND["React + Vite<br/><b>Student Web Interface</b>"]
+
+        subgraph UI_MODULES["STUDENT EXPERIENCE"]
+            direction LR
+            DISCOVER["Opportunity<br/>Discovery"]
+            PROFILE_UI["Student<br/>Profile"]
+            ELIGIBILITY_UI["Eligibility<br/>Analysis"]
+            APPLICATION_UI["Application<br/>Tracker"]
+            DASHBOARD["Dashboard &<br/>Guidance"]
+        end
+
+        FRONTEND --> UI_MODULES
     end
 
-    subgraph BACKEND["02 · APPLICATION LAYER"]
+    subgraph APPLICATION["02  ·  APPLICATION LAYER"]
         direction TB
-        API["FastAPI<br/>REST API & Request Handling"]
+        API["FastAPI<br/><b>REST API & Request Handling</b>"]
 
-        subgraph CORE["CORE SERVICES"]
+        subgraph CORE["CORE BUSINESS SERVICES"]
             direction LR
-            PROFILE["Student Profile"]
-            CATALOG["Opportunity Catalog"]
-            ELIGIBILITY["Eligibility Engine"]
-            TRACKER["Application Tracker"]
+            CATALOG["Opportunity<br/>Catalog"]
+            STUDENT_PROFILE["Profile<br/>Management"]
+            ELIGIBILITY["Deterministic<br/>Eligibility Engine"]
+            TRACKER["Application<br/>Tracking"]
         end
 
-        subgraph INTELLIGENCE["INTELLIGENCE SERVICES"]
+        subgraph INTELLIGENCE["STUDENT INTELLIGENCE SERVICES"]
             direction LR
-            RECOMMEND["Recommendation Engine"]
-            GUIDANCE["Rule-Based AI Guidance"]
-            FRESHNESS["Source Freshness Tracking"]
+            RECOMMEND["Explainable<br/>Recommendations"]
+            GUIDANCE["Rule-Based<br/>Guidance"]
+            FRESHNESS["Source Freshness<br/>Metadata"]
         end
 
-        subgraph COLLECTION["LOCAL DATA COLLECTION"]
+        subgraph COLLECTION["LOCAL DATA COLLECTION PIPELINE"]
             direction LR
-            VALIDATION["Record Validation"]
-            DEDUP["Duplicate Detection"]
-            REGISTRY["Source Registry"]
+            REGISTRY["Source<br/>Registry"]
+            VALIDATION["Record<br/>Validation"]
+            DEDUP["Duplicate<br/>Detection"]
         end
 
         API --> CORE
@@ -308,53 +325,59 @@ flowchart TB
         API --> COLLECTION
     end
 
-    DB[("SQLite Database<br/>Local Persistent Storage")]
+    DATABASE[("SQLite<br/><b>Local Persistent Storage</b>")]
 
-    U --> UI
-    PAGES <-->|HTTP / JSON| API
-    CORE <--> DB
-    INTELLIGENCE <--> CORE
+    STUDENT --> FRONTEND
+    UI_MODULES <-->|HTTP / JSON| API
+
+    CATALOG <--> DATABASE
+    STUDENT_PROFILE <--> DATABASE
+    TRACKER <--> DATABASE
+
+    INTELLIGENCE --> CORE
     COLLECTION --> CATALOG
-    COLLECTION <--> DB
+    COLLECTION <--> DATABASE
 
-    subgraph FUTURE["FUTURE EXTENSIONS · NOT IMPLEMENTED"]
+    subgraph FUTURE["03  ·  FUTURE EXTENSIONS  ·  NOT IMPLEMENTED"]
         direction LR
-        EXT["External Data Integrations"]
-        LLM["LLM-Powered Assistance"]
-        AUTH["Authentication & Cloud Deployment"]
+        EXTERNAL["Approved External<br/>Data Integrations"]
+        LLM["Optional LLM<br/>Assistance"]
+        CLOUD["Authentication &<br/>Cloud Deployment"]
     end
 
     API -.-> FUTURE
 
-    classDef user fill:#FFFFFF,stroke:#91C9F7,color:#183B56,stroke-width:2px
-    classDef frontend fill:#EAF5FF,stroke:#91C9F7,color:#183B56,stroke-width:1.5px
-    classDef backend fill:#DCEEFF,stroke:#7DB8E8,color:#183B56,stroke-width:1.5px
-    classDef service fill:#FFFFFF,stroke:#A7D3F5,color:#244C6A,stroke-width:1px
-    classDef intelligence fill:#F0F8FF,stroke:#91C9F7,color:#244C6A,stroke-width:1px
-    classDef collection fill:#F8FCFF,stroke:#B7DDFB,color:#244C6A,stroke-width:1px
-    classDef database fill:#E4F2FF,stroke:#76B4E6,color:#183B56,stroke-width:2px
+    classDef student fill:#FFFFFF,stroke:#8ABDE8,color:#183B56,stroke-width:2px
+    classDef frontend fill:#EAF5FF,stroke:#91C9F7,color:#183B56,stroke-width:2px
+    classDef ui fill:#FFFFFF,stroke:#B7DDFB,color:#244C6A,stroke-width:1px
+    classDef api fill:#DCEEFF,stroke:#76B4E6,color:#183B56,stroke-width:2px
+    classDef core fill:#FFFFFF,stroke:#A7D3F5,color:#244C6A,stroke-width:1.5px
+    classDef intelligence fill:#EFF8FF,stroke:#91C9F7,color:#244C6A,stroke-width:1.5px
+    classDef collection fill:#F8FCFF,stroke:#B7DDFB,color:#244C6A,stroke-width:1.5px
+    classDef database fill:#E4F2FF,stroke:#76B4E6,color:#183B56,stroke-width:2.5px
     classDef future fill:#FFFFFF,stroke:#B9CFE0,color:#70869A,stroke-width:1px,stroke-dasharray:5 5
 
-    class U user
-    class UI,PAGES frontend
-    class API backend
-    class PROFILE,CATALOG,ELIGIBILITY,TRACKER service
+    class STUDENT student
+    class FRONTEND frontend
+    class DISCOVER,PROFILE_UI,ELIGIBILITY_UI,APPLICATION_UI,DASHBOARD ui
+    class API api
+    class CATALOG,STUDENT_PROFILE,ELIGIBILITY,TRACKER core
     class RECOMMEND,GUIDANCE,FRESHNESS intelligence
-    class VALIDATION,DEDUP,REGISTRY collection
-    class DB database
-    class EXT,LLM,AUTH future
+    class REGISTRY,VALIDATION,DEDUP collection
+    class DATABASE database
+    class EXTERNAL,LLM,CLOUD future
 
-    style FRONTEND fill:#F5FAFF,stroke:#A7D3F5,stroke-width:1.5px
-    style BACKEND fill:#FFFFFF,stroke:#91C9F7,stroke-width:2px
-    style CORE fill:#F8FCFF,stroke:#C0DFF6
-    style INTELLIGENCE fill:#EFF8FF,stroke:#A7D3F5
-    style COLLECTION fill:#FFFFFF,stroke:#C0DFF6
-    style FUTURE fill:#FFFFFF,stroke:#B9CFE0,stroke-dasharray:5 5
+    style PRESENTATION fill:#F5FAFF,stroke:#A7D3F5,stroke-width:2px
+    style APPLICATION fill:#FFFFFF,stroke:#91C9F7,stroke-width:2px
+    style CORE fill:#F8FCFF,stroke:#C0DFF6,stroke-width:1.5px
+    style INTELLIGENCE fill:#EFF8FF,stroke:#A7D3F5,stroke-width:1.5px
+    style COLLECTION fill:#FFFFFF,stroke:#C0DFF6,stroke-width:1.5px
+    style FUTURE fill:#FFFFFF,stroke:#B9CFE0,stroke-width:1.5px,stroke-dasharray:5 5
 ```
 
 <div align="center">
 
-**Clean Architecture · Explainable Intelligence · Local-First Design**
+**CLEAN ARCHITECTURE  ·  EXPLAINABLE INTELLIGENCE  ·  LOCAL-FIRST DESIGN**
 
 </div>
 
